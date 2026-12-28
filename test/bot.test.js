@@ -90,3 +90,13 @@ test('users can request premium and owner can review pending requests', async ()
   assert.match(sent.at(-1).text, /94700000002/);
   store.set('premium', 'requests', store.get('premium', 'requests', []).filter(item => item.jid !== user));
 });
+
+
+test('music search explains usage when no query is provided', async () => {
+  const { searchMusic } = require('../src/downloader');
+  assert.match(await searchMusic(''), /\.music \[song \/ artist name\]/);
+});
+
+test('normalizes trailing-dot hostnames before allowlist checking', () => {
+  assert.equal(validateUrl('https://youtube.com./watch?v=x'), 'https://youtube.com/watch?v=x');
+});
