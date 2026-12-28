@@ -67,4 +67,4 @@ function cleanupDownload(dir) {
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 }
 
-module.exports = { downloadVideo, cleanupDownload };
+module.exports = { downloadVideo, cleanupDownload, validateUrl };
