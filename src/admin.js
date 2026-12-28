@@ -21,6 +21,7 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
         '• ' + prefix + 'premium add @user [days] — Premium ලබාදෙන්න\n' +
         '• ' + prefix + 'premium remove @user — Premium ඉවත් කරන්න\n' +
         '• ' + prefix + 'premium list — Premium members බලන්න\n' +
+        '• ' + prefix + 'premium requests — Membership requests බලන්න\n' +
         '• ' + prefix + 'premium status — ඔබේ status බලන්න\n\n' +
         '⚙️ Premium grants manual owner control යටතේයි.'
     });
@@ -32,6 +33,14 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
   const action = parts.shift() || 'status';
   const rest = parts;
   const requester = msg.key.participant || jid;
+  if (action === 'request') {
+    const requests = store.get('premium', 'requests', []);
+    const next = requests.filter(item => item.jid !== requester);
+    next.push({ jid: requester, requestedAt: Date.now() });
+    store.set('premium', 'requests', next);
+    await sock.sendMessage(jid, { text: '💎 Premium request එක Ownerට යැව්වා. Owner review කළාම update එකක් ලැබෙයි.' });
+    return true;
+  }
   if (action === 'status') {
     const record = premiumRecord(requester);
     const active = isPremium(requester);
@@ -44,6 +53,19 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
 
   if (!isOwner) {
     await sock.sendMessage(jid, { text: '⛔ Premium members manage කරන්න Bot Ownerට පමණයි.' });
+    return true;
+  }
+
+  if (action === 'requests') {
+    const requests = store.get('premium', 'requests', []);
+    await sock.sendMessage(jid, {
+      text: requests.length
+        ? '📨 *PREMIUM REQUESTS (' + requests.length + ')*\n' + requests.map((item, i) =>
+            (i + 1) + '. ' + item.jid.split('@')[0] + ' — ' +
+            new Date(item.requestedAt).toLocaleDateString('en-GB')
+          ).join('\n')
+        : 'Pending Premium requests නැහැ.'
+    });
     return true;
   }
 
@@ -62,7 +84,7 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
   }
 
   if (!['add', 'remove'].includes(action)) {
-    await sock.sendMessage(jid, { text: 'භාවිතය:\n' + prefix + 'premium status\n' + prefix + 'premium add @user [days]\n' + prefix + 'premium remove @user\n' + prefix + 'premium list' });
+    await sock.sendMessage(jid, { text: 'භාවිතය:\n' + prefix + 'premium request\n' + prefix + 'premium status\n' + prefix + 'premium add @user [days]\n' + prefix + 'premium remove @user\n' + prefix + 'premium list\n' + prefix + 'premium requests' });
     return true;
   }
 
@@ -78,6 +100,7 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
   if (action === 'remove') {
     store.set('premium', target, { expiresAt: 0, updatedAt: Date.now() });
     store.set('premium', 'members', members.filter(item => item.jid !== target));
+    store.set('premium', 'requests', store.get('premium', 'requests', []).filter(item => item.jid !== target));
     await sock.sendMessage(jid, { text: '▫️ ' + target.split('@')[0] + ' ගේ Premium ඉවත් කළා.' });
     return true;
   }
@@ -89,6 +112,7 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
   const nextMembers = members.filter(item => item.jid !== target);
   nextMembers.push({ jid: target, expiresAt });
   store.set('premium', 'members', nextMembers);
+  store.set('premium', 'requests', store.get('premium', 'requests', []).filter(item => item.jid !== target));
   await sock.sendMessage(jid, { text: '💎 ' + target.split('@')[0] + ' ට දින ' + days + 'ක Premium ලබාදුන්නා.' });
   return true;
 }
