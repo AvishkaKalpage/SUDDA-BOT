@@ -11,6 +11,8 @@ In the Railway service, open **Variables** and add:
 - `BOT_NAME` = `SUDDA BOT`
 - `OWNER_NUMBER` = your WhatsApp number with country code, digits only (example format: `947XXXXXXXX`)
 - `PREFIX` = `.`
+- Optional `AUTH_DIR` = `/app/auth_info` (set this when using a mounted volume; the default is `auth_info`)
+- Optional `DATA_DIR` = `/app/data` (the default is `data`)
 
 Do not put quotation marks around the values.
 
@@ -25,6 +27,9 @@ This folder stores the WhatsApp login session. Without persistent storage, a red
 Deploy the service and open its deployment logs. The QR code should appear in the logs. In WhatsApp, open **Linked devices** → **Link a device** and scan the QR.
 
 If the QR is not readable in Railway logs, use Railway's shell/console to run the app in an interactive environment or pair locally first, then securely transfer the session into the mounted volume. Never paste session credentials into chat or commit them to GitHub.
+
+## Menu and tests
+The WhatsApp menu uses numbered text replies for better compatibility across WhatsApp clients. Send `menu` or `.menu` to open it, choose a number to navigate, and send `0` to return Home. Run `npm test` to execute the automated menu and URL-validation tests.
 
 ## Notes
 - Railway usage and pricing can change; check the current plan and usage limits before deploying.
