@@ -36,7 +36,8 @@ const sessions = new Map();
 const { proto, generateWAMessageFromContent } = require('@whiskeysockets/baileys');
 
 async function sendMenu(sock, jid, title, body, buttons) {
-  const text = '*' + title + '*\n\n' + body;
+  const fallbackChoices = buttons.map(([label, id], index) => id === 'menu_home' ? '0️⃣ Home' : (index + 1) + '️⃣ ' + label).join('\n');
+  const text = '*' + title + '*\n\n' + body + '\n\n' + fallbackChoices + '\n\nButton නොපෙනේ නම් අංකයක් reply කරන්න.';
   if (typeof sock.relayMessage === 'function' && sock.user?.id) {
     try {
       const nativeButtons = buttons.map(([label, id]) => ({
@@ -64,7 +65,7 @@ async function sendMenu(sock, jid, title, body, buttons) {
       console.error('Interactive menu failed; using text menu:', error.message);
     }
   }
-  await sock.sendMessage(jid, { text: text + '\n\n' + buttons.map((b, i) => (i + 1) + '️⃣ ' + b[0]).join('\n') + '\n\nඅංකයක් reply කරන්න.' });
+  await sock.sendMessage(jid, { text });
 }
 
 async function sendHome(sock, jid) {
