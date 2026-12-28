@@ -5,7 +5,6 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const OpenAI = require('openai');
 const ffmpegPath = require('ffmpeg-static');
-const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -51,6 +50,8 @@ async function transcribe(sock, msg) {
   const content = source.message || {};
   const media = content.audioMessage || content.documentMessage;
   if (!media) throw new Error('Voice/audio message එකකට reply කරලා .transcribe යවන්න.');
+  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
+  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(source, 'buffer', {}, {
     logger: console,
     reuploadRequest: sock.updateMediaMessage
@@ -78,6 +79,7 @@ async function toAudio(sock, msg) {
   const source = quotedMedia(msg);
   const media = source.message?.videoMessage;
   if (!media) throw new Error('Video එකකට reply කරලා .toaudio යවන්න.');
+  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(source, 'buffer', {}, {
     logger: console,
     reuploadRequest: sock.updateMediaMessage
