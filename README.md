@@ -12,7 +12,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 - Audio tools: reply to a video with `.toaudio` (MP3) or `.tovoice` (WhatsApp voice note).
 - Public video downloader: `.dl https://...`.
 - MP3 extraction: `.mp3 https://...` (only download audio you own or are authorized to use).
-- Story saver: `.story 947XXXXXXXX` saves the latest cached image/video status from that contact.
+- Story saver: `.story 947XXXXXXXX` saves the latest cached WhatsApp status from that contact; `.story [public story URL]` attempts to download a public video story.
 - Calculator, QR generator and weather lookup.
 - Group anti-link, welcome, kick, promote and demote commands.
 - Per-chat auto-reply rules.
