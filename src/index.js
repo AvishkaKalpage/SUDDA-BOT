@@ -12,16 +12,28 @@ const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
 const {handleAutoCommand,checkAutoReply}=require('./autoreply');
 const {downloadVideo,cleanupDownload}=require('./downloader');
 
+let reconnectTimer = null;
+let starting = false;
+let shuttingDown = false;
+let activeSocket = null;
+
 async function startBot(){
+ if (starting || shuttingDown) return;
+ starting = true;
+ try {
  const {state,saveCreds}=await useMultiFileAuthState(process.env.AUTH_DIR||'auth_info');
  const sock=makeWASocket({auth:state,logger:pino({level:'silent'}),printQRInTerminal:false,browser:[botName,'Chrome','1.0.0']});
+ activeSocket = sock;
+ starting = false;
  sock.ev.on('connection.update',({connection,lastDisconnect,qr})=>{
   if(qr) qrcode.generate(qr,{small:true});
   if(connection==='open') console.log('✅ '+botName+' connected!');
   if(connection==='close'){
    const code=new Boom(lastDisconnect?.error)?.output?.statusCode;
-   if(code!==DisconnectReason.loggedOut) setTimeout(startBot,3000);
-   else console.log('Logged out. Remove auth_info and scan QR again.');
+   activeSocket = null;
+   if(code!==DisconnectReason.loggedOut && !shuttingDown && !reconnectTimer) {
+    reconnectTimer = setTimeout(()=>{ reconnectTimer=null; startBot().catch(console.error); },5000);
+   } else if(code===DisconnectReason.loggedOut) console.log('Logged out. Remove auth_info and scan QR again.');
   }
  });
  sock.ev.on('creds.update',saveCreds);
@@ -33,7 +45,7 @@ async function startBot(){
    const jid=msg.key.remoteJid; const sender=(msg.key.participant||jid).split('@')[0].replace(/\D/g,'');
    const isOwner=!!ownerNumber&&sender===ownerNumber; const c=msg.message;
    try{await checkAntiLink(sock,msg,jid,(msg.key.participant||jid));}catch(error){console.error('Anti-link check failed:',error.message);}
-   const input=(c.conversation||c.extendedTextMessage?.text||c.imageMessage?.caption||c.videoMessage?.caption||c.documentMessage?.caption||c.buttonsResponseMessage?.selectedButtonId||c.templateButtonReplyMessage?.selectedId||c.listResponseMessage?.singleSelectReply?.selectedRowId||c.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson||'').trim();
+   const input=extractMessageInput(c);
    if(!input) continue;
    const command=input.split(/\s+/)[0].toLowerCase();
    const args=input.slice(command.length).trim();
@@ -79,5 +91,35 @@ async function startBot(){
    }
   }
  });
+ } catch(error) {
+  starting = false;
+  console.error('Bot startup failed:',error);
+  if(!shuttingDown && !reconnectTimer) reconnectTimer=setTimeout(()=>{reconnectTimer=null;startBot().catch(console.error);},10000);
+ }
 }
+
+function extractMessageInput(c) {
+ const nativeParams = c.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
+ let nativeId = '';
+ if (nativeParams) {
+  try {
+   const parsed = typeof nativeParams === 'string' ? JSON.parse(nativeParams) : nativeParams;
+   nativeId = parsed.id || parsed.selectedId || parsed.row_id || parsed.button_id || '';
+  } catch { nativeId = ''; }
+ }
+ return (c.conversation || c.extendedTextMessage?.text || c.imageMessage?.caption ||
+  c.videoMessage?.caption || c.documentMessage?.caption ||
+  c.buttonsResponseMessage?.selectedButtonId || c.templateButtonReplyMessage?.selectedId ||
+  c.listResponseMessage?.singleSelectReply?.selectedRowId || nativeId || '').trim();
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
+function shutdown() {
+ shuttingDown = true;
+ if(reconnectTimer) clearTimeout(reconnectTimer);
+ reconnectTimer = null;
+ try { activeSocket?.end?.(new Error('Process shutting down')); } catch {}
+}
+
 startBot().catch(console.error);
