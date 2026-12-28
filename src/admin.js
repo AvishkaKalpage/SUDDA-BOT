@@ -28,10 +28,13 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
   }
 
   if (command !== prefix + 'premium') return false;
-  const [action = 'status', ...rest] = args.trim().split(/\s+/);
+  const parts = args.trim().split(/\s+/).filter(Boolean);
+  const action = parts.shift() || 'status';
+  const rest = parts;
+  const requester = msg.key.participant || jid;
   if (action === 'status') {
-    const record = premiumRecord(jid);
-    const active = isPremium(jid);
+    const record = premiumRecord(requester);
+    const active = isPremium(requester);
     const expiry = active ? new Date(record.expiresAt).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }) : '';
     await sock.sendMessage(jid, {
       text: active ? '💎 Premium ACTIVE\nExpire: ' + expiry : '▫️ Premium status: FREE'
