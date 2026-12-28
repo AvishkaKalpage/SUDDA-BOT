@@ -6,17 +6,17 @@ const menus = {
 };
 const pages={
  menu_sticker:['🎨 STICKER MAKER','• .sticker — image/video එකක් sticker කරන්න\\n• .toimg — sticker එක image කරන්න'],
- menu_media:['🎬 VIDEO & IMAGE TOOLS','• .sticker — image/video sticker\\n• .toimg — sticker to PNG\\n🚧 තවත් media tools ඉදිරියේදී'],
+ menu_media:['🎬 VIDEO & IMAGE TOOLS','• .sticker — image/video sticker\\n• .toimg — sticker to PNG'],
  menu_ai:['🤖 AI FEATURES','• .ai [question] — AI chat\\n• .imagine [prompt] — AI image\\n⚙️ OpenAI API key අවශ්‍යයි'],
  menu_download:['📥 DOWNLOAD CENTER','• .dl [link] — public video download\\n• .download [link] — same command\\n\\nYouTube / Instagram / Facebook / TikTok public links.\\n⚠️ Max 45MB, max 10 minutes. Private/login videos support නැහැ.'],
  menu_utils:['🧰 DAILY UTILITIES','• .weather [city] — live weather\\n• .calc [expression] — calculator\\n• .qr [text] — QR code'],
  menu_group:['👥 GROUP MANAGEMENT','• .welcome on/off\\n• .antilink on/off\\n• .kick @user\\n• .promote / .demote\\n⚠️ Botට group admin අවසර අවශ්‍යයි'],
- menu_voice:['🎙️ SINHALA VOICE','🚧 Sinhala TTS සහ voice-to-text ඉදිරියේදී.'],
- menu_music:['🎵 MUSIC & AUDIO','🚧 Music search සහ audio tools ඉදිරියේදී.'],
- menu_story:['📱 STORY DOWNLOADER','🚧 Story download tools ඉදිරියේදී.'],
- menu_premium:['💎 PREMIUM MEMBERSHIP','🚧 Premium plans සහ database system ඉදිරියේදී.'],
+ menu_voice:['🎙️ SINHALA VOICE','🚧 Sinhala TTS සහ voice-to-text තවම implement කරලා නැහැ.'],
+ menu_music:['🎵 MUSIC & AUDIO','🚧 Music search සහ audio tools තවම implement කරලා නැහැ.'],
+ menu_story:['📱 STORY DOWNLOADER','🚧 Story download තවම implement කරලා නැහැ.'],
+ menu_premium:['💎 PREMIUM MEMBERSHIP','🚧 Premium plans තවම implement කරලා නැහැ.'],
  menu_auto:['💬 AUTO REPLY & WELCOME','• .setreply trigger | reply\\n• .autoreply on/off\\n• .welcome on/off (groups)'],
- menu_owner:['⚙️ OWNER ADMIN PANEL','🚧 Owner tools සහ statistics ඉදිරියේදී.']
+ menu_owner:['⚙️ OWNER ADMIN PANEL','🚧 Owner tools තවම implement කරලා නැහැ.']
 };
 const makeButtons = pairs => pairs.map(([buttonId,label])=>({buttonId,buttonText:{displayText:label},type:1}));
 async function sendHome(sock,jid){
