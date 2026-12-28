@@ -29,6 +29,6 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 AI commands require an OpenAI API key and API billing/credits. Keep the key secret. Group commands require the bot to have suitable admin permissions. Group anti-link/welcome settings and auto-reply rules are stored in `data/settings.json`. On a hosted service, mount persistent storage at `/app/data` (or set `DATA_DIR`) so these settings survive restarts.
 
 ## Still to build
-Download providers, other media conversions, database-backed premium membership and Sinhala voice processing still need their respective APIs/services and are not implemented yet.
+Other media conversions, database-backed premium membership and Sinhala voice processing still need their respective APIs/services and are not implemented yet.
 
 Baileys is an unofficial WhatsApp Web integration. WhatsApp may change compatibility or restrict accounts. Use a separate number and follow applicable platform terms. Never share \`.env\` or the \`auth_info\` folder.
