@@ -29,7 +29,8 @@ async function startBot(){
  activeSocket = sock;
  starting = false;
  sock.ev.on('connection.update',({connection,lastDisconnect,qr})=>{
-  if(qr) qrcode.generate(qr,{small:true});
+  if(qr) { console.log('📲 WhatsApp QR received. Scan this QR to pair:'); qrcode.generate(qr,{small:true}); }
+  if(connection) console.log('WhatsApp connection state:',connection);
   if(connection==='open') console.log('✅ '+botName+' connected!');
   if(connection==='close'){
    const code=new Boom(lastDisconnect?.error)?.output?.statusCode;
