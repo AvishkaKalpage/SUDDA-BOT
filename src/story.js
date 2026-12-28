@@ -1,4 +1,3 @@
-const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 
 const MAX_AGE = 24 * 60 * 60 * 1000;
 const MAX_CACHE = 250;
