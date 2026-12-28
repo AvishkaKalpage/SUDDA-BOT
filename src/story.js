@@ -26,7 +26,9 @@ function rememberStatuses(messages) {
     const content = unwrapMessage(msg.message);
     if (!content.imageMessage && !content.videoMessage) continue;
     const key = sender + ':' + (msg.key.id || now);
-    statuses.set(key, { msg, sender, receivedAt: now });
+    const messageTime = Number(msg.messageTimestamp);
+    const receivedAt = Number.isFinite(messageTime) && messageTime > 0 ? messageTime * 1000 : now;
+    statuses.set(key, { msg, sender, receivedAt });
   }
   for (const [key, item] of statuses) {
     if (now - item.receivedAt > MAX_AGE) statuses.delete(key);
