@@ -11,6 +11,7 @@ const {calculate,makeQR,weather}=require('./utilities');
 const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
 const {handleAutoCommand,checkAutoReply}=require('./autoreply');
 const {downloadVideo,cleanupDownload}=require('./downloader');
+const {handleAdminCommand}=require('./admin');
 
 let reconnectTimer = null;
 let starting = false;
@@ -51,6 +52,7 @@ async function startBot(){
    const args=input.slice(command.length).trim();
    try{
     if(await handleMenuInput(sock,jid,input,isOwner)) continue;
+    if(await handleAdminCommand(sock,msg,jid,command,args,isOwner)) continue;
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
     if(jid.endsWith('@g.us') && await handleGroupCommand(sock,msg,jid,(msg.key.participant||jid),command,args)) continue;
     if(await handleAutoCommand(sock,jid,command,args)) continue;
