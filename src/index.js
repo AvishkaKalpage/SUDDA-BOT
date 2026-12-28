@@ -4,7 +4,7 @@ const {useMultiFileAuthState,DisconnectReason}=baileys;
 const {Boom}=require('@hapi/boom');
 const pino=require('pino'); const qrcode=require('qrcode-terminal');
 const {botName,ownerNumber,prefix}=require('./config');
-const {sendHome,sendCategory}=require('./menu');
+const {sendHome,sendCategory,handleMenuInput}=require('./menu');
 const {makeSticker,stickerToImage}=require('./media');
 const {askAI,imagine}=require('./ai');
 const {calculate,makeQR,weather}=require('./utilities');
@@ -13,7 +13,7 @@ const {handleAutoCommand,checkAutoReply}=require('./autoreply');
 const {downloadVideo,cleanupDownload}=require('./downloader');
 
 async function startBot(){
- const {state,saveCreds}=await useMultiFileAuthState('auth_info');
+ const {state,saveCreds}=await useMultiFileAuthState(process.env.AUTH_DIR||'auth_info');
  const sock=makeWASocket({auth:state,logger:pino({level:'silent'}),printQRInTerminal:false,browser:[botName,'Chrome','1.0.0']});
  sock.ev.on('connection.update',({connection,lastDisconnect,qr})=>{
   if(qr) qrcode.generate(qr,{small:true});
@@ -38,7 +38,7 @@ async function startBot(){
    const command=input.split(/\s+/)[0].toLowerCase();
    const args=input.slice(command.length).trim();
    try{
-    if([prefix+'menu','menu','hi','hello'].includes(input.toLowerCase())){await sendHome(sock,jid);continue;}
+    if(await handleMenuInput(sock,jid,input,isOwner)) continue;
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
     if(jid.endsWith('@g.us') && await handleGroupCommand(sock,msg,jid,(msg.key.participant||jid),command,args)) continue;
     if(await handleAutoCommand(sock,jid,command,args)) continue;
