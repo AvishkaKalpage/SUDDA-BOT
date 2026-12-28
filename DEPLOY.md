@@ -59,5 +59,5 @@ Run `npm test` to execute the automated tests before deploying.
 - Story saving only works for image/video statuses delivered to the bot account. The cache is memory-only and disappears on restart.
 - OpenAI-powered AI, TTS and transcription require an API key and may incur API charges.
 - Premium requests and manual owner grants are supported. Payment processing and automatic premium-only feature restrictions are not implemented.
-- Music catalogue search/streaming is not included; MP3 extraction and audio conversion are supported.
+- Music search returns YouTube links; in-chat streaming is not included. MP3 extraction and audio conversion are supported.
 - Baileys is an unofficial WhatsApp Web integration. WhatsApp may change compatibility or restrict accounts. Use a separate number and follow WhatsApp's terms.
