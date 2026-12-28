@@ -29,7 +29,7 @@ Deploy the service and open its deployment logs. The QR code should appear in th
 If the QR is not readable in Railway logs, use Railway's shell/console to run the app in an interactive environment or pair locally first, then securely transfer the session into the mounted volume. Never paste session credentials into chat or commit them to GitHub.
 
 ## Menu and tests
-The WhatsApp menu uses numbered text replies for better compatibility across WhatsApp clients. Send `menu` or `.menu` to open it, choose a number to navigate, and send `0` to return Home. Run `npm test` to execute the automated menu and URL-validation tests.
+The WhatsApp menu sends interactive quick-reply buttons where supported and includes numbered replies as a fallback. Send `menu` or `.menu` to open it; choose a button or reply with the displayed number, and send `0` to return Home. Run `npm test` to execute the automated menu and URL-validation tests.
 
 ## Notes
 - Railway usage and pricing can change; check the current plan and usage limits before deploying.
