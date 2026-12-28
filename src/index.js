@@ -10,7 +10,7 @@ const {askAI,imagine}=require('./ai');
 const {calculate,makeQR,weather}=require('./utilities');
 const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
 const {handleAutoCommand,checkAutoReply}=require('./autoreply');
-const {downloadVideo,downloadAudio,cleanupDownload}=require('./downloader');
+const {downloadVideo,downloadAudio,searchMusic,cleanupDownload}=require('./downloader');
 const {handleAdminCommand}=require('./admin');
 const {tts,transcribe,toAudio,asVoiceNote}=require('./audio');
 const {rememberStatuses,sendLatestStory}=require('./story');
@@ -67,6 +67,10 @@ async function startBot(){
       result=await downloadVideo(args);
       await sock.sendMessage(jid,{video:{url:result.file},caption:'🎬 '+result.title+'\nDownloaded by SUDDA BOT',mimetype:'video/mp4'});
      }finally{if(result) cleanupDownload(result.dir);}
+     continue;
+    }
+    if(command===prefix+'music'){
+     await sock.sendMessage(jid,{text:await searchMusic(args)});
      continue;
     }
     if(command===prefix+'mp3'){
