@@ -51,3 +51,26 @@ test('owner panel blocks non-owners and displays owner commands', async () => {
   assert.equal(await handleAdminCommand(sock, msg, 'test@g.us', '.owner', '', true), true);
   assert.match(sent[1].text, /premium add/);
 });
+
+
+test('story command reports usage for an invalid contact number', async () => {
+  const { sendLatestStory } = require('../src/story');
+  const sent = [];
+  const sock = { sendMessage: async (jid, payload) => sent.push(payload) };
+  assert.equal(await sendLatestStory(sock, 'test@s.whatsapp.net', '12'), true);
+  assert.match(sent[0].text, /\.story 947XXXXXXXX/);
+});
+
+test('owner can grant and revoke a manual premium membership', async () => {
+  const { handleAdminCommand } = require('../src/admin');
+  const store = require('../src/store');
+  const sent = [];
+  const sock = { sendMessage: async (jid, payload) => sent.push(payload) };
+  const msg = { key: { participant: '94700000000@s.whatsapp.net' }, message: {} };
+  const target = '94700000001@s.whatsapp.net';
+  assert.equal(await handleAdminCommand(sock, msg, 'test@g.us', '.premium', 'add 94700000001 3', true), true);
+  assert.ok(Number(store.get('premium', target, {}).expiresAt) > Date.now());
+  assert.match(sent.at(-1).text, /දින 3ක Premium/);
+  assert.equal(await handleAdminCommand(sock, msg, 'test@g.us', '.premium', 'remove 94700000001', true), true);
+  assert.equal(Number(store.get('premium', target, {}).expiresAt), 0);
+});
