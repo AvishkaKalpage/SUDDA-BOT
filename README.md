@@ -4,7 +4,7 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 
 ## Implemented
 - QR login and reconnect handling
-- Numbered text menu navigation (reply with menu numbers; `0` returns Home)
+- Interactive quick-reply button menus with numbered-text fallback (`0` returns Home if buttons are unavailable)
 - Image to sticker: send image with caption \`.sticker\`, or reply to image with \`.sticker\`
 - Short video to animated sticker: send video with caption \`.sticker\` (up to 8 seconds; output trimmed to 6 seconds)
 - Sticker to PNG: reply to a sticker with \`.toimg\`
@@ -12,7 +12,8 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 - AI image generation: \`.imagine describe your image\` (requires OpenAI API key)
 - Calculator: \`.calc (25+5)*4\`
 - QR image: \`.qr your text or URL\`
-- Video downloader: `.dl [public video URL]` (YouTube, Instagram, Facebook, TikTok; maximum 10 minutes / 45 MB)\n- Current weather: \`.weather Colombo\`
+- Video downloader: `.dl [public video URL]` (YouTube, Instagram, Facebook, TikTok; maximum 10 minutes / 45 MB)
+- Current weather: \`.weather Colombo\`
 - Group admin commands: \`.antilink on/off\`, \`.welcome on/off\`, \`.kick\`, \`.promote\`, \`.demote\`
 - Auto reply: \`.setreply trigger | reply text\`, then \`.autoreply on\` / \`.autoreply off\`
 - Basic \`.ping\`, \`.about\` and \`.help\`
