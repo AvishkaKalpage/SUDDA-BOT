@@ -5,11 +5,14 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 ## Implemented
 - QR login and reconnect handling
 - Interactive button menu and category navigation
-- Image to sticker: send an image with caption \`.sticker\`, or reply to an image with \`.sticker\`
-- Short video to animated sticker: send a video with caption \`.sticker\` (maximum 8 seconds; output trimmed to 6 seconds)
+- Image to sticker: send image with caption \`.sticker\`, or reply to image with \`.sticker\`
+- Short video to animated sticker: send video with caption \`.sticker\` (up to 8 seconds; output trimmed to 6 seconds)
 - Sticker to PNG: reply to a sticker with \`.toimg\`
-- AI chat: \`.ai your question\`
-- AI image generation: \`.imagine describe your image\`
+- AI chat: \`.ai your question\` (requires OpenAI API key)
+- AI image generation: \`.imagine describe your image\` (requires OpenAI API key)
+- Calculator: \`.calc (25+5)*4\`
+- QR image: \`.qr your text or URL\`
+- Current weather: \`.weather Colombo\`
 - Basic \`.ping\`, \`.about\` and \`.help\`
 
 ## Setup
@@ -21,7 +24,7 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 6. Run \`npm start\` and scan the QR shown in the terminal.
 
 ## AI API and cost
-AI commands require an OpenAI API key and API billing/credits. The key is a secret: configure it in the host's environment variables, never commit it to GitHub or share it in chat. Image generation may incur additional API charges.
+AI commands require an OpenAI API key and API billing/credits. Keep the key secret and configure it only in the host's environment variables. Image generation may incur additional API charges.
 
 ## Still to build
 Download providers, other media conversions, database-backed premium membership, group automation, auto-replies and Sinhala voice processing still need their respective APIs/services and are not implemented yet.
