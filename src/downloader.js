@@ -106,8 +106,27 @@ async function downloadAudio(input) {
   }
 }
 
+async function searchMusic(query) {
+  const term = String(query || '').trim();
+  if (!term) return 'භාවිතය: .music [song / artist name]';
+  if (term.length > 100) return 'Song name එක අකුරු 100කට අඩුවෙන් දෙන්න.';
+  const result = await ytdlp('ytsearch5:' + term, {
+    dumpSingleJson: true,
+    flatPlaylist: true,
+    noWarnings: true,
+    skipDownload: true
+  }, { timeout: 60000, windowsHide: true });
+  const entries = (result.entries || []).slice(0, 5);
+  if (!entries.length) return '🎵 ඒ නමට music results හමු වුණේ නැහැ.';
+  return '🎵 *MUSIC SEARCH*\n' + entries.map((item, index) => {
+    const id = item.id || '';
+    const url = item.url?.startsWith('http') ? item.url : 'https://www.youtube.com/watch?v=' + id;
+    return (index + 1) + '. ' + String(item.title || 'Untitled').slice(0, 100) + '\n' + url;
+  }).join('\n\n') + '\n\n⚠️ Download කරන්න අයිතිය/අවසර ඇති content පමණක් භාවිතා කරන්න.';
+}
+
 function cleanupDownload(dir) {
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 }
 
-module.exports = { downloadVideo, downloadAudio, cleanupDownload, validateUrl };
+module.exports = { downloadVideo, downloadAudio, searchMusic, cleanupDownload, validateUrl };
