@@ -1,3 +1,4 @@
+const fs=require('node:fs');
 const {Boom}=require('@hapi/boom');
 const pino=require('pino'); const qrcode=require('qrcode-terminal');
 const {botName,ownerNumber,prefix}=require('./config');
@@ -40,10 +41,13 @@ async function startBot(){
    throw fallbackError;
   }
  }
- const {state,saveCreds}=await useMultiFileAuthState(process.env.AUTH_DIR||'auth_info');
- const sock=makeWASocket({auth:state,version,logger:pino({level:'silent'}),printQRInTerminal:false,browser:[botName,'Chrome','1.0.0']});
+ const authDir=process.env.AUTH_DIR||'auth_info';
+ const {state,saveCreds}=await useMultiFileAuthState(authDir);
+ const sock=makeWASocket({auth:state,version,logger:pino({level:process.env.LOG_LEVEL||'warn'}),printQRInTerminal:false,browser:[botName,'Chrome','1.0.0']});
  activeSocket = sock;
  starting = false;
+ // Pairing-code login: set PAIRING_NUMBER in Railway (international format, digits only).
+ const pairingNumber = String(process.env.PAIRING_NUMBER || '').replace(/\D/g, '');
  sock.ev.on('connection.update',({connection,lastDisconnect,qr})=>{
   if(qr && !pairingNumber) { console.log('📲 WhatsApp QR received. Scan this QR to pair:'); qrcode.generate(qr,{small:true}); }
   if(connection) console.log('WhatsApp connection state:',connection);
@@ -52,14 +56,21 @@ async function startBot(){
    const code=new Boom(lastDisconnect?.error)?.output?.statusCode;
    console.error('WhatsApp disconnected:', { statusCode: code, message: lastDisconnect?.error?.message || 'unknown', error: String(lastDisconnect?.error || 'unknown') });
    activeSocket = null;
-   if(code!==DisconnectReason.loggedOut && !shuttingDown && !reconnectTimer) {
+   if(shuttingDown) return;
+   if(code===DisconnectReason.loggedOut) {
+    // Set the dead session aside, so that the next start can pair again.
+    try { fs.renameSync(authDir, authDir+'.logged-out-'+Date.now()); }
+    catch(error) { console.error('Could not move the old session:', error.message); }
+    console.log('Logged out. Restart the service once to pair again.');
+   } else if(pairingNumber && !state.creds.registered && code!==DisconnectReason.restartRequired) {
+    // Reconnecting here would ask for a new code every few minutes until WhatsApp rate-limits the number.
+    console.log('Pairing not completed. Restart the service once to get a new code.');
+   } else if(!reconnectTimer) {
     reconnectTimer = setTimeout(()=>{ reconnectTimer=null; startBot().catch(console.error); },5000);
-   } else if(code===DisconnectReason.loggedOut) console.log('Logged out. Remove auth_info and scan QR again.');
+   }
   }
  });
  sock.ev.on('creds.update',saveCreds);
- // Pairing-code login: set PAIRING_NUMBER in Railway (international format, digits only).
- const pairingNumber = String(process.env.PAIRING_NUMBER || '').replace(/\D/g, '');
  if (!state.creds.registered && pairingNumber) {
   setTimeout(async () => {
    try {
