@@ -107,7 +107,7 @@ function extractMessageInput(c) {
    nativeId = parsed.id || parsed.selectedId || parsed.row_id || parsed.button_id || '';
   } catch { nativeId = ''; }
  }
- return (c.conversation || c.extendedTextMessage?.text || c.imageMessage?.caption ||
+ return String(c.conversation || c.extendedTextMessage?.text || c.imageMessage?.caption ||
   c.videoMessage?.caption || c.documentMessage?.caption ||
   c.buttonsResponseMessage?.selectedButtonId || c.templateButtonReplyMessage?.selectedId ||
   c.listResponseMessage?.singleSelectReply?.selectedRowId || nativeId || '').trim();
