@@ -59,7 +59,7 @@ async function startBot(){
  });
  sock.ev.on('creds.update',saveCreds);
  // Pairing-code login: set PAIRING_NUMBER in Railway (international format, digits only).
- const pairingNumber = String(process.env.PAIRING_NUMBER || '').replace(/\\D/g, '');
+ const pairingNumber = String(process.env.PAIRING_NUMBER || '').replace(/\D/g, '');
  if (!state.creds.registered && pairingNumber) {
   setTimeout(async () => {
    try {
