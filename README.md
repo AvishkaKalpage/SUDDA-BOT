@@ -12,7 +12,7 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 - AI image generation: \`.imagine describe your image\` (requires OpenAI API key)
 - Calculator: \`.calc (25+5)*4\`
 - QR image: \`.qr your text or URL\`
-- Current weather: \`.weather Colombo\`
+- Video downloader: `.dl [public video URL]` (YouTube, Instagram, Facebook, TikTok; maximum 10 minutes / 45 MB)\n- Current weather: \`.weather Colombo\`
 - Group admin commands: \`.antilink on/off\`, \`.welcome on/off\`, \`.kick\`, \`.promote\`, \`.demote\`
 - Auto reply: \`.setreply trigger | reply text\`, then \`.autoreply on\` / \`.autoreply off\`
 - Basic \`.ping\`, \`.about\` and \`.help\`
