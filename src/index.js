@@ -34,6 +34,7 @@ async function startBot(){
   if(connection==='open') console.log('✅ '+botName+' connected!');
   if(connection==='close'){
    const code=new Boom(lastDisconnect?.error)?.output?.statusCode;
+   console.error('WhatsApp disconnected:', { statusCode: code, message: lastDisconnect?.error?.message || 'unknown', error: String(lastDisconnect?.error || 'unknown') });
    activeSocket = null;
    if(code!==DisconnectReason.loggedOut && !shuttingDown && !reconnectTimer) {
     reconnectTimer = setTimeout(()=>{ reconnectTimer=null; startBot().catch(console.error); },5000);
