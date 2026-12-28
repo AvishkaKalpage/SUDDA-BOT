@@ -15,8 +15,9 @@ In the Railway service, open **Variables** and add:
 Do not put quotation marks around the values.
 
 ## 3. Add persistent storage before pairing
-Add a Railway Volume and mount it at:
-`/app/auth_info`
+Add persistent storage for both folders. You can mount one Railway Volume at `/app` (recommended), or configure storage so these paths persist:
+- `/app/auth_info` — WhatsApp login session
+- `/app/data` — group and auto-reply settings
 
 This folder stores the WhatsApp login session. Without persistent storage, a redeploy/restart can lose the session and require scanning the QR again. Never publish or share this folder.
 
@@ -28,4 +29,4 @@ If the QR is not readable in Railway logs, use Railway's shell/console to run th
 ## Notes
 - Railway usage and pricing can change; check the current plan and usage limits before deploying.
 - Baileys is an unofficial WhatsApp Web integration. WhatsApp may change compatibility or restrict accounts. Use a separate number and follow WhatsApp's terms.
-- The current repository provides the menu/navigation foundation. Individual download, AI, media, group automation, premium database and voice features still need implementation and API credentials.
+- Group settings and auto-reply rules are persisted in `data/settings.json`; keep `/app/data` on persistent storage. AI commands require the OpenAI API key. Download providers, premium membership and voice features are not implemented yet.
