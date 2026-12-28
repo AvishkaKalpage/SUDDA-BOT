@@ -24,9 +24,9 @@ const pages = {
   menu_download: ['📥 DOWNLOAD CENTER', '• .dl [link] — public video download\n• .download [link] — same command\n\nYouTube / Instagram / Facebook / TikTok public links.\n⚠️ Max 45MB, max 10 minutes. Private/login videos support නැහැ.'],
   menu_utils: ['🧰 DAILY UTILITIES', '• .weather [city] — live weather\n• .calc [expression] — calculator\n• .qr [text] — QR code'],
   menu_group: ['👥 GROUP MANAGEMENT', '• .welcome on/off\n• .antilink on/off\n• .kick @user\n• .promote / .demote\n⚠️ Botට group admin අවසර අවශ්‍යයි'],
-  menu_voice: ['🎙️ SINHALA VOICE', '🚧 Sinhala TTS සහ voice-to-text තවම implement කරලා නැහැ.'],
-  menu_music: ['🎵 MUSIC & AUDIO', '🚧 Music search සහ audio tools තවම implement කරලා නැහැ.'],
-  menu_story: ['📱 STORY DOWNLOADER', '🚧 Story download තවම implement කරලා නැහැ.'],
+  menu_voice: ['🎙️ SINHALA VOICE', '• .tts [Sinhala text] — text එක voice එකක් කරන්න\n• .transcribe — voice/audio එකකට reply කරලා text කරන්න\n⚙️ OpenAI API key අවශ්‍යයි'],
+  menu_music: ['🎵 MUSIC & AUDIO', '• .toaudio — video එකකට reply කරලා MP3 ගන්න\n• .tovoice — video එකකට reply කරලා WhatsApp voice note කරන්න\n• .transcribe — audio එක text කරන්න'],
+  menu_story: ['📱 STORY DOWNLOADER', '• .story 947XXXXXXXX — botට ලැබුණු contact status එක save කරගන්න\n⚠️ Bot account එකට පෙනෙන image/video status පමණයි. Cache එක RAM තුළ පැය 24ක් පවතී.']
   menu_premium: ['💎 PREMIUM MEMBERSHIP', '• .premium status — ඔබේ membership status\n• Ownerට: .premium add @user [days]\n• Ownerට: .premium remove @user\n• Ownerට: .premium list'],
   menu_auto: ['💬 AUTO REPLY & WELCOME', '• .setreply trigger | reply\n• .autoreply on/off\n• .welcome on/off (groups)'],
   menu_owner: ['⚙️ OWNER ADMIN PANEL', '• .owner — Owner panel එක විවෘත කරන්න\n• .premium add/remove/list — Premium manage කරන්න\n🔒 Ownerට පමණයි']
@@ -40,10 +40,16 @@ async function sendMenu(sock, jid, title, body, buttons) {
   const text = '*' + title + '*\n\n' + body + '\n\n' + fallbackChoices + '\n\nButton නොපෙනේ නම් අංකයක් reply කරන්න.';
   if (typeof sock.relayMessage === 'function' && sock.user?.id) {
     try {
-      const nativeButtons = buttons.map(([label, id]) => ({
-        name: 'quick_reply',
-        buttonParamsJson: JSON.stringify({ display_text: label, id })
-      }));
+      const nativeButtons = [{
+        name: 'single_select',
+        buttonParamsJson: JSON.stringify({
+          title: 'Open menu',
+          sections: [{
+            title: title.replace(/[\\*_]/g, '').slice(0, 24),
+            rows: buttons.map(([label, id]) => ({ title: label, id }))
+          }]
+        })
+      }];
       const content = {
         viewOnceMessage: {
           message: {
