@@ -29,4 +29,4 @@ If the QR is not readable in Railway logs, use Railway's shell/console to run th
 ## Notes
 - Railway usage and pricing can change; check the current plan and usage limits before deploying.
 - Baileys is an unofficial WhatsApp Web integration. WhatsApp may change compatibility or restrict accounts. Use a separate number and follow WhatsApp's terms.
-- Group settings and auto-reply rules are persisted in `data/settings.json`; keep `/app/data` on persistent storage. The video downloader uses `youtube-dl-exec` / yt-dlp; its install requires Python 3.11+ on Linux and internet access to fetch the yt-dlp binary. AI commands require the OpenAI API key. Download providers, premium membership and voice features are not implemented yet.
+- Group settings and auto-reply rules are persisted in `data/settings.json`; keep `/app/data` on persistent storage. The video downloader uses `youtube-dl-exec` / yt-dlp. `nixpacks.toml` installs Python 3.11 for the downloader build; deployment needs internet access to fetch the yt-dlp binary. AI commands require the OpenAI API key. Download providers, premium membership and voice features are not implemented yet.
