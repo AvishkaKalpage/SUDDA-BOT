@@ -24,18 +24,18 @@ async function startBot(){
   if(type!=='notify') return;
   for(const msg of messages){
    if(!msg.message||msg.key.fromMe) continue;
-   const jid=msg.key.remoteJid; const sender=(msg.key.participant||jid).split('@')[0].replace(/\\D/g,'');
+   const jid=msg.key.remoteJid; const sender=(msg.key.participant||jid).split('@')[0].replace(/\D/g,'');
    const isOwner=!!ownerNumber&&sender===ownerNumber; const c=msg.message;
    const input=(c.conversation||c.extendedTextMessage?.text||c.imageMessage?.caption||c.videoMessage?.caption||c.buttonsResponseMessage?.selectedButtonId||c.templateButtonReplyMessage?.selectedId||c.listResponseMessage?.singleSelectReply?.selectedRowId||'').trim();
    if(!input) continue;
-   const command=input.split(/\\s+/)[0].toLowerCase();
+   const command=input.split(/\s+/)[0].toLowerCase();
    try{
     if([prefix+'menu','menu','hi','hello'].includes(input.toLowerCase())){await sendHome(sock,jid);continue;}
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
     if(command===prefix+'sticker'){await makeSticker(sock,msg,jid);continue;}
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ping'){await sock.sendMessage(jid,{text:'🏓 Pong! SUDDA BOT is online.'});continue;}
-    if(command===prefix+'about'){await sock.sendMessage(jid,{text:'*'+botName+'*\\nWhatsApp multi-purpose bot.\\nOwner: '+(ownerNumber||'Not configured')});continue;}
+    if(command===prefix+'about'){await sock.sendMessage(jid,{text:'*'+botName+'*\nWhatsApp multi-purpose bot.\nOwner: '+(ownerNumber||'Not configured')});continue;}
     if(command===prefix+'help') await sendHome(sock,jid);
    }catch(err){console.error('Message handler error:',err);await sock.sendMessage(jid,{text:'⚠️ Error එකක් ආවා. නැවත උත්සාහ කරන්න.'});}
   }
