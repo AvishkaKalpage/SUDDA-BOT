@@ -14,6 +14,7 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 - QR image: \`.qr your text or URL\`
 - Current weather: \`.weather Colombo\`
 - Group admin commands: \`.antilink on/off\`, \`.welcome on/off\`, \`.kick\`, \`.promote\`, \`.demote\`
+- Auto reply: \`.setreply trigger | reply text\`, then \`.autoreply on\` / \`.autoreply off\`
 - Basic \`.ping\`, \`.about\` and \`.help\`
 
 ## Setup
@@ -25,9 +26,9 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 6. Run \`npm start\` and scan the QR shown in the terminal.
 
 ## Notes
-AI commands require an OpenAI API key and API billing/credits. Keep the key secret. Group commands require the bot to have suitable admin permissions. Anti-link and welcome settings are currently held in memory and reset when the bot restarts. Some WhatsApp groups may restrict deletion or moderation actions.
+AI commands require an OpenAI API key and API billing/credits. Keep the key secret. Group commands require the bot to have suitable admin permissions. Auto reply, welcome and anti-link settings are currently held in memory and reset when the bot restarts.
 
 ## Still to build
-Download providers, other media conversions, database-backed premium membership, persistent group settings, auto-replies and Sinhala voice processing still need their respective APIs/services and are not implemented yet.
+Download providers, other media conversions, database-backed premium membership, persistent settings and Sinhala voice processing still need their respective APIs/services and are not implemented yet.
 
 Baileys is an unofficial WhatsApp Web integration. WhatsApp may change compatibility or restrict accounts. Use a separate number and follow applicable platform terms. Never share \`.env\` or the \`auth_info\` folder.
