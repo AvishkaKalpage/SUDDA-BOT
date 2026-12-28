@@ -15,7 +15,8 @@ function validateUrl(value) {
   let parsed;
   try { parsed = new URL(value); } catch { throw new Error('නිවැරදි link එකක් එවන්න.'); }
   if (parsed.protocol !== 'https:') throw new Error('HTTPS links පමණක් support කරනවා.');
-  if (parsed.username || parsed.password || parsed.port) throw new Error('මේ link format එක support කරන්නේ නැහැ.');\n  if (!ALLOWED_HOSTS.some(host => parsed.hostname === host || parsed.hostname.endsWith('.' + host))) {
+  if (parsed.username || parsed.password || parsed.port) throw new Error('මේ link format එක support කරන්නේ නැහැ.');
+  if (!ALLOWED_HOSTS.some(host => parsed.hostname === host || parsed.hostname.endsWith('.' + host))) {
     throw new Error('YouTube, Instagram, Facebook හෝ TikTok public links පමණක් support කරනවා.');
   }
   return parsed.toString();
