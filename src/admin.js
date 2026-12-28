@@ -1,0 +1,92 @@
+const store = require('./store');
+const { prefix, botName } = require('./config');
+
+function premiumRecord(jid) {
+  return store.get('premium', jid, null);
+}
+
+function isPremium(jid) {
+  const record = premiumRecord(jid);
+  return !!record && Number(record.expiresAt) > Date.now();
+}
+
+async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
+  if (command === prefix + 'owner') {
+    if (!isOwner) {
+      await sock.sendMessage(jid, { text: '⛔ මේ panel එක Bot Ownerට පමණයි.' });
+      return true;
+    }
+    await sock.sendMessage(jid, {
+      text: '👑 *' + botName + ' | OWNER PANEL*\n\n' +
+        '• ' + prefix + 'premium add @user [days] — Premium ලබාදෙන්න\n' +
+        '• ' + prefix + 'premium remove @user — Premium ඉවත් කරන්න\n' +
+        '• ' + prefix + 'premium list — Premium members බලන්න\n' +
+        '• ' + prefix + 'premium status — ඔබේ status බලන්න\n\n' +
+        '⚙️ Premium grants manual owner control යටතේයි.'
+    });
+    return true;
+  }
+
+  if (command !== prefix + 'premium') return false;
+  const [action = 'status', ...rest] = args.trim().split(/\s+/);
+  if (action === 'status') {
+    const record = premiumRecord(jid);
+    const active = isPremium(jid);
+    const expiry = active ? new Date(record.expiresAt).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }) : '';
+    await sock.sendMessage(jid, {
+      text: active ? '💎 Premium ACTIVE\nExpire: ' + expiry : '▫️ Premium status: FREE'
+    });
+    return true;
+  }
+
+  if (!isOwner) {
+    await sock.sendMessage(jid, { text: '⛔ Premium members manage කරන්න Bot Ownerට පමණයි.' });
+    return true;
+  }
+
+  if (action === 'list') {
+    const members = store.get('premium', 'members', []);
+    const active = members.filter(item => Number(item.expiresAt) > Date.now());
+    await sock.sendMessage(jid, {
+      text: active.length
+        ? '💎 *PREMIUM MEMBERS (' + active.length + ')*\n' + active.map((item, i) =>
+            (i + 1) + '. ' + item.jid.split('@')[0] + ' — ' +
+            new Date(item.expiresAt).toLocaleDateString('en-GB')
+          ).join('\n')
+        : 'දැනට active Premium members නැහැ.'
+    });
+    return true;
+  }
+
+  if (!['add', 'remove'].includes(action)) {
+    await sock.sendMessage(jid, { text: 'භාවිතය:\n' + prefix + 'premium status\n' + prefix + 'premium add @user [days]\n' + prefix + 'premium remove @user\n' + prefix + 'premium list' });
+    return true;
+  }
+
+  const mentions = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
+  const target = mentions[0] || rest.find(value => /^\d{9,15}$/.test(value))?.replace(/\D/g, '') + '@s.whatsapp.net';
+  if (!target || !target.includes('@s.whatsapp.net')) {
+    await sock.sendMessage(jid, { text: 'User කෙනෙක් mention කරන්න හෝ country code සමඟ number එක දෙන්න.' });
+    return true;
+  }
+
+  const members = store.get('premium', 'members', []);
+  if (action === 'remove') {
+    store.set('premium', target, { expiresAt: 0, updatedAt: Date.now() });
+    store.set('premium', 'members', members.filter(item => item.jid !== target));
+    await sock.sendMessage(jid, { text: '▫️ ' + target.split('@')[0] + ' ගේ Premium ඉවත් කළා.' });
+    return true;
+  }
+
+  const daysToken = rest.find(value => /^\d+$/.test(value));
+  const days = Math.min(3650, Math.max(1, Number(daysToken || 30)));
+  const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+  store.set('premium', target, { expiresAt, updatedAt: Date.now() });
+  const nextMembers = members.filter(item => item.jid !== target);
+  nextMembers.push({ jid: target, expiresAt });
+  store.set('premium', 'members', nextMembers);
+  await sock.sendMessage(jid, { text: '💎 ' + target.split('@')[0] + ' ට දින ' + days + 'ක Premium ලබාදුන්නා.' });
+  return true;
+}
+
+module.exports = { handleAdminCommand, isPremium, premiumRecord };
