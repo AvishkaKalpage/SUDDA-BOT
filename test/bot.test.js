@@ -11,6 +11,7 @@ test('accepts HTTPS links from supported video platforms', () => {
 test('rejects non-HTTPS and unapproved hosts', () => {
   assert.throws(() => validateUrl('http://youtube.com/watch?v=x'), /HTTPS/);
   assert.throws(() => validateUrl('https://youtube.com.evil.example/watch?v=x'), /public links/);
+  assert.throws(() => validateUrl('https://evil.youtube.com/watch?v=x'), /public links/);
   assert.throws(() => validateUrl('https://example.com/video'), /public links/);
 });
 
