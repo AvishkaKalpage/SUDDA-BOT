@@ -79,7 +79,7 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
     return true;
   }
 
-  const daysToken = rest.find(value => /^\d+$/.test(value));
+  const daysToken = rest.find(value => /^\d+$/.test(value) && value !== phone);
   const days = Math.min(3650, Math.max(1, Number(daysToken || 30)));
   const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
   store.set('premium', target, { expiresAt, updatedAt: Date.now() });
