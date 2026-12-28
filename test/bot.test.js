@@ -74,3 +74,19 @@ test('owner can grant and revoke a manual premium membership', async () => {
   assert.equal(await handleAdminCommand(sock, msg, 'test@g.us', '.premium', 'remove 94700000001', true), true);
   assert.equal(Number(store.get('premium', target, {}).expiresAt), 0);
 });
+
+
+test('users can request premium and owner can review pending requests', async () => {
+  const { handleAdminCommand } = require('../src/admin');
+  const store = require('../src/store');
+  const sent = [];
+  const sock = { sendMessage: async (jid, payload) => sent.push(payload) };
+  const user = '94700000002@s.whatsapp.net';
+  const userMsg = { key: { remoteJid: user }, message: {} };
+  const ownerMsg = { key: { participant: '94700000000@s.whatsapp.net' }, message: {} };
+  assert.equal(await handleAdminCommand(sock, userMsg, user, '.premium', 'request', false), true);
+  assert.ok(store.get('premium', 'requests', []).some(item => item.jid === user));
+  assert.equal(await handleAdminCommand(sock, ownerMsg, 'owner@g.us', '.premium', 'requests', true), true);
+  assert.match(sent.at(-1).text, /94700000002/);
+  store.set('premium', 'requests', store.get('premium', 'requests', []).filter(item => item.jid !== user));
+});
