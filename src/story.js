@@ -49,6 +49,7 @@ async function sendLatestStory(sock, jid, number) {
     return true;
   }
   const item = matches[0];
+  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(item.msg, 'buffer', {}, {
     logger: console,
     reuploadRequest: sock.updateMediaMessage
