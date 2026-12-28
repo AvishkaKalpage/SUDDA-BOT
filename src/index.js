@@ -8,6 +8,7 @@ const {sendHome,sendCategory}=require('./menu');
 const {makeSticker,stickerToImage}=require('./media');
 const {askAI,imagine}=require('./ai');
 const {calculate,makeQR,weather}=require('./utilities');
+const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
 
 async function startBot(){
  const {state,saveCreds}=await useMultiFileAuthState('auth_info');
@@ -22,12 +23,14 @@ async function startBot(){
   }
  });
  sock.ev.on('creds.update',saveCreds);
+ sock.ev.on('group-participants.update',async update=>{try{await handleWelcome(sock,update);}catch(error){console.error('Welcome handler failed:',error);}});
  sock.ev.on('messages.upsert',async({messages,type})=>{
   if(type!=='notify') return;
   for(const msg of messages){
    if(!msg.message||msg.key.fromMe) continue;
    const jid=msg.key.remoteJid; const sender=(msg.key.participant||jid).split('@')[0].replace(/\D/g,'');
    const isOwner=!!ownerNumber&&sender===ownerNumber; const c=msg.message;
+   await checkAntiLink(sock,msg,jid,(msg.key.participant||jid));
    const input=(c.conversation||c.extendedTextMessage?.text||c.imageMessage?.caption||c.videoMessage?.caption||c.buttonsResponseMessage?.selectedButtonId||c.templateButtonReplyMessage?.selectedId||c.listResponseMessage?.singleSelectReply?.selectedRowId||'').trim();
    if(!input) continue;
    const command=input.split(/\s+/)[0].toLowerCase();
@@ -35,6 +38,7 @@ async function startBot(){
    try{
     if([prefix+'menu','menu','hi','hello'].includes(input.toLowerCase())){await sendHome(sock,jid);continue;}
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
+    if(jid.endsWith('@g.us') && await handleGroupCommand(sock,msg,jid,(msg.key.participant||jid),command,args)) continue;
     if(command===prefix+'sticker'){await makeSticker(sock,msg,jid);continue;}
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ai'){
