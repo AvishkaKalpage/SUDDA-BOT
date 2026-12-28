@@ -1,19 +1,19 @@
 const menus = {
   home: {
     title: '🏠 SUDDA BOT | MAIN MENU',
-    body: 'අංකයක් reply කරන්න 👇\n\n1️⃣ Sticker Maker\n2️⃣ Video & Image\n3️⃣ AI Features\n4️⃣ More Features\n5️⃣ Extra Features\n6️⃣ Account & Settings\n\nඋදා: 1 යවන්න.'
+    body: 'පහළින් button එකක් තෝරන්න 👇\nButton නොපෙනේ නම් අංකයක් reply කරන්න.'
   },
   more: {
     title: '📚 MORE FEATURES',
-    body: 'අංකයක් යවන්න 👇\n\n1️⃣ Download Center\n2️⃣ Daily Utilities\n3️⃣ Group Management\n0️⃣ Home'
+    body: 'අවශ්‍ය feature එක තෝරන්න 👇'
   },
   extras: {
     title: '✨ EXTRA FEATURES',
-    body: 'අංකයක් යවන්න 👇\n\n1️⃣ Sinhala Voice (coming soon)\n2️⃣ Music & Audio (coming soon)\n3️⃣ Story Downloader (coming soon)\n0️⃣ Home'
+    body: 'අවශ්‍ය feature එක තෝරන්න 👇'
   },
   account: {
     title: '👑 ACCOUNT & SETTINGS',
-    body: 'අංකයක් යවන්න 👇\n\n1️⃣ Premium Membership (coming soon)\n2️⃣ Auto Reply & Welcome\n3️⃣ Owner Admin Panel\n0️⃣ Home'
+    body: 'අවශ්‍ය feature එක තෝරන්න 👇'
   }
 };
 
