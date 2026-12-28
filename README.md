@@ -4,7 +4,7 @@ WhatsApp multi-purpose bot foundation using Node.js and Baileys.
 
 ## Implemented
 - QR login and reconnect handling
-- Interactive quick-reply button menus with numbered-text fallback (`0` returns Home if buttons are unavailable)
+- Interactive WhatsApp list-button menus with numbered-text fallback (`0` returns Home if buttons are unavailable)
 - Image to sticker: send image with caption \`.sticker\`, or reply to image with \`.sticker\`
 - Short video to animated sticker: send video with caption \`.sticker\` (up to 8 seconds; output trimmed to 6 seconds)
 - Sticker to PNG: reply to a sticker with \`.toimg\`
