@@ -6,6 +6,7 @@ const pino=require('pino'); const qrcode=require('qrcode-terminal');
 const {botName,ownerNumber,prefix}=require('./config');
 const {sendHome,sendCategory}=require('./menu');
 const {makeSticker,stickerToImage}=require('./media');
+const {askAI,imagine}=require('./ai');
 
 async function startBot(){
  const {state,saveCreds}=await useMultiFileAuthState('auth_info');
@@ -29,15 +30,32 @@ async function startBot(){
    const input=(c.conversation||c.extendedTextMessage?.text||c.imageMessage?.caption||c.videoMessage?.caption||c.buttonsResponseMessage?.selectedButtonId||c.templateButtonReplyMessage?.selectedId||c.listResponseMessage?.singleSelectReply?.selectedRowId||'').trim();
    if(!input) continue;
    const command=input.split(/\s+/)[0].toLowerCase();
+   const args=input.slice(command.length).trim();
    try{
     if([prefix+'menu','menu','hi','hello'].includes(input.toLowerCase())){await sendHome(sock,jid);continue;}
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
     if(command===prefix+'sticker'){await makeSticker(sock,msg,jid);continue;}
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
+    if(command===prefix+'ai'){
+     await sock.sendMessage(jid,{text:'🤖 SUDDA AI හිතමින් ඉන්නවා...'});
+     const answer=await askAI(args);
+     await sock.sendMessage(jid,{text:answer});
+     continue;
+    }
+    if(command===prefix+'imagine'){
+     await sock.sendMessage(jid,{text:'🎨 Image එක හදමින් ඉන්නවා...'});
+     const image=await imagine(args);
+     await sock.sendMessage(jid,{image,caption:'✨ Created by SUDDA BOT'});
+     continue;
+    }
     if(command===prefix+'ping'){await sock.sendMessage(jid,{text:'🏓 Pong! SUDDA BOT is online.'});continue;}
     if(command===prefix+'about'){await sock.sendMessage(jid,{text:'*'+botName+'*\nWhatsApp multi-purpose bot.\nOwner: '+(ownerNumber||'Not configured')});continue;}
     if(command===prefix+'help') await sendHome(sock,jid);
-   }catch(err){console.error('Message handler error:',err);await sock.sendMessage(jid,{text:'⚠️ Error එකක් ආවා. නැවත උත්සාහ කරන්න.'});}
+   }catch(err){
+    console.error('Message handler error:',err);
+    const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල OPENAI_API_KEY එක add කරන්න කියන්න.':'⚠️ වැඩේ කරද්දී ගැටලුවක් ආවා. නැවත උත්සාහ කරන්න.';
+    await sock.sendMessage(jid,{text:message});
+   }
   }
  });
 }
