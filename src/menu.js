@@ -27,9 +27,9 @@ const pages = {
   menu_voice: ['🎙️ SINHALA VOICE', '🚧 Sinhala TTS සහ voice-to-text තවම implement කරලා නැහැ.'],
   menu_music: ['🎵 MUSIC & AUDIO', '🚧 Music search සහ audio tools තවම implement කරලා නැහැ.'],
   menu_story: ['📱 STORY DOWNLOADER', '🚧 Story download තවම implement කරලා නැහැ.'],
-  menu_premium: ['💎 PREMIUM MEMBERSHIP', '🚧 Premium plans තවම implement කරලා නැහැ.'],
+  menu_premium: ['💎 PREMIUM MEMBERSHIP', '• .premium status — ඔබේ membership status\n• Ownerට: .premium add @user [days]\n• Ownerට: .premium remove @user\n• Ownerට: .premium list'],
   menu_auto: ['💬 AUTO REPLY & WELCOME', '• .setreply trigger | reply\n• .autoreply on/off\n• .welcome on/off (groups)'],
-  menu_owner: ['⚙️ OWNER ADMIN PANEL', '🚧 Owner tools තවම implement කරලා නැහැ.']
+  menu_owner: ['⚙️ OWNER ADMIN PANEL', '• .owner — Owner panel එක විවෘත කරන්න\n• .premium add/remove/list — Premium manage කරන්න\n🔒 Ownerට පමණයි']
 };
 
 const sessions = new Map();
