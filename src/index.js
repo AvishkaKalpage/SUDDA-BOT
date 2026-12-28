@@ -10,6 +10,7 @@ const {askAI,imagine}=require('./ai');
 const {calculate,makeQR,weather}=require('./utilities');
 const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
 const {handleAutoCommand,checkAutoReply}=require('./autoreply');
+const {downloadVideo,cleanupDownload}=require('./downloader');
 
 async function startBot(){
  const {state,saveCreds}=await useMultiFileAuthState('auth_info');
@@ -41,6 +42,16 @@ async function startBot(){
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
     if(jid.endsWith('@g.us') && await handleGroupCommand(sock,msg,jid,(msg.key.participant||jid),command,args)) continue;
     if(await handleAutoCommand(sock,jid,command,args)) continue;
+    if(command===prefix+'download'||command===prefix+'dl'){
+     if(!args){await sock.sendMessage(jid,{text:'භාවිතය: '+prefix+'dl [video link]'});continue;}
+     await sock.sendMessage(jid,{text:'📥 Video එක download කරමින් ඉන්නවා...'});
+     let result;
+     try{
+      result=await downloadVideo(args);
+      await sock.sendMessage(jid,{video:{url:result.file},caption:'🎬 '+result.title+'\\nDownloaded by SUDDA BOT',mimetype:'video/mp4'});
+     }finally{if(result) cleanupDownload(result.dir);}
+     continue;
+    }
     if(command===prefix+'sticker'){await makeSticker(sock,msg,jid);continue;}
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ai'){
