@@ -51,7 +51,6 @@ async function transcribe(sock, msg) {
   const media = content.audioMessage || content.documentMessage;
   if (!media) throw new Error('Voice/audio message එකකට reply කරලා .transcribe යවන්න.');
   const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
-  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(source, 'buffer', {}, {
     logger: console,
     reuploadRequest: sock.updateMediaMessage
