@@ -9,6 +9,7 @@ const {makeSticker,stickerToImage}=require('./media');
 const {askAI,imagine}=require('./ai');
 const {calculate,makeQR,weather}=require('./utilities');
 const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
+const {handleAutoCommand,checkAutoReply}=require('./autoreply');
 
 async function startBot(){
  const {state,saveCreds}=await useMultiFileAuthState('auth_info');
@@ -39,6 +40,7 @@ async function startBot(){
     if([prefix+'menu','menu','hi','hello'].includes(input.toLowerCase())){await sendHome(sock,jid);continue;}
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
     if(jid.endsWith('@g.us') && await handleGroupCommand(sock,msg,jid,(msg.key.participant||jid),command,args)) continue;
+    if(await handleAutoCommand(sock,jid,command,args)) continue;
     if(command===prefix+'sticker'){await makeSticker(sock,msg,jid);continue;}
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ai'){
@@ -57,7 +59,8 @@ async function startBot(){
     if(command===prefix+'weather'){await sock.sendMessage(jid,{text:await weather(args)});continue;}
     if(command===prefix+'ping'){await sock.sendMessage(jid,{text:'🏓 Pong! SUDDA BOT is online.'});continue;}
     if(command===prefix+'about'){await sock.sendMessage(jid,{text:'*'+botName+'*\nWhatsApp multi-purpose bot.\nOwner: '+(ownerNumber||'Not configured')});continue;}
-    if(command===prefix+'help') await sendHome(sock,jid);
+    if(command===prefix+'help') { await sendHome(sock,jid); continue; }
+    await checkAutoReply(sock,msg,jid,input);
    }catch(err){
     console.error('Message handler error:',err);
     const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල OPENAI_API_KEY එක add කරන්න කියන්න.':'⚠️ වැඩේ කරද්දී ගැටලුවක් ආවා. නැවත උත්සාහ කරන්න.';
