@@ -1,6 +1,3 @@
-const baileys=require('@whiskeysockets/baileys');
-const makeWASocket=baileys.default;
-const {useMultiFileAuthState,DisconnectReason}=baileys;
 const {Boom}=require('@hapi/boom');
 const pino=require('pino'); const qrcode=require('qrcode-terminal');
 const {botName,ownerNumber,prefix}=require('./config');
@@ -24,8 +21,27 @@ async function startBot(){
  if (starting || shuttingDown) return;
  starting = true;
  try {
+ const baileys = await import('@whiskeysockets/baileys');
+ const makeWASocket = baileys.default;
+ const { useMultiFileAuthState, DisconnectReason, fetchLatestWaWebVersion, fetchLatestBaileysVersion } = baileys;
+ let version;
+ try {
+  const latest = await fetchLatestWaWebVersion();
+  version = latest.version;
+  console.log('Using live WhatsApp Web version:', version.join('.'));
+ } catch (liveVersionError) {
+  console.warn('Live WhatsApp Web version lookup failed; trying Baileys fallback:', liveVersionError.message);
+  try {
+   const fallback = await fetchLatestBaileysVersion();
+   version = fallback.version;
+   console.log('Using Baileys fallback WhatsApp version:', version.join('.'));
+  } catch (fallbackError) {
+   console.error('Could not fetch a WhatsApp Web version:', fallbackError);
+   throw fallbackError;
+  }
+ }
  const {state,saveCreds}=await useMultiFileAuthState(process.env.AUTH_DIR||'auth_info');
- const sock=makeWASocket({auth:state,logger:pino({level:'silent'}),printQRInTerminal:false,browser:[botName,'Chrome','1.0.0']});
+ const sock=makeWASocket({auth:state,version,logger:pino({level:'silent'}),printQRInTerminal:false,browser:[botName,'Chrome','1.0.0']});
  activeSocket = sock;
  starting = false;
  sock.ev.on('connection.update',({connection,lastDisconnect,qr})=>{
