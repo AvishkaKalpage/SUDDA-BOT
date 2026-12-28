@@ -25,7 +25,7 @@ const pages = {
   menu_utils: ['🧰 DAILY UTILITIES', '• .weather [city] — live weather\n• .calc [expression] — calculator\n• .qr [text] — QR code'],
   menu_group: ['👥 GROUP MANAGEMENT', '• .welcome on/off\n• .antilink on/off\n• .kick @user\n• .promote / .demote\n⚠️ Botට group admin අවසර අවශ්‍යයි'],
   menu_voice: ['🎙️ SINHALA VOICE', '• .tts [Sinhala text] — text එක voice එකක් කරන්න\n• .transcribe — voice/audio එකකට reply කරලා text කරන්න\n⚙️ OpenAI API key අවශ්‍යයි'],
-  menu_music: ['🎵 MUSIC & AUDIO', '• .mp3 [link] — public video link එකෙන් MP3 ගන්න\n• .toaudio — video එකකට reply කරලා MP3 ගන්න\n• .tovoice — video එකකට reply කරලා WhatsApp voice note කරන්න\n• .transcribe — audio එක text කරන්න\n⚠️ ඔබට අයිතිය ඇති හෝ අවසර ලැබුණු audio පමණක් download කරන්න.'],
+  menu_music: ['🎵 MUSIC & AUDIO', '• .music [song] — YouTube public music search\n• .mp3 [link] — public video link එකෙන් MP3 ගන්න\n• .toaudio — video එකකට reply කරලා MP3 ගන්න\n• .tovoice — video එකකට reply කරලා WhatsApp voice note කරන්න\n• .transcribe — audio එක text කරන්න\n⚠️ ඔබට අයිතිය ඇති හෝ අවසර ලැබුණු audio පමණක් download කරන්න.'],
   menu_story: ['📱 STORY DOWNLOADER', '• .story 947XXXXXXXX — botට ලැබුණු WhatsApp status එක save කරන්න\n• .story [public story URL] — public video story එක download කරන්න\n⚠️ Private/login-only stories support නැහැ. WhatsApp status cache එක RAM තුළ පැය 24ක් පවතී.'],
   menu_premium: ['💎 PREMIUM MEMBERSHIP', '• .premium request — Premium request කරන්න\n• .premium status — ඔබේ membership status\n• Ownerට: .premium add @user [days]\n• Ownerට: .premium remove @user\n• Ownerට: .premium list / requests'],
   menu_auto: ['💬 AUTO REPLY & WELCOME', '• .setreply trigger | reply\n• .autoreply on/off\n• .welcome on/off (groups)'],
