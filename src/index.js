@@ -12,6 +12,8 @@ const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
 const {handleAutoCommand,checkAutoReply}=require('./autoreply');
 const {downloadVideo,cleanupDownload}=require('./downloader');
 const {handleAdminCommand}=require('./admin');
+const {tts,transcribe,toAudio,asVoiceNote}=require('./audio');
+const {rememberStatuses,sendLatestStory}=require('./story');
 
 let reconnectTimer = null;
 let starting = false;
@@ -40,6 +42,7 @@ async function startBot(){
  sock.ev.on('creds.update',saveCreds);
  sock.ev.on('group-participants.update',async update=>{try{await handleWelcome(sock,update);}catch(error){console.error('Welcome handler failed:',error);}});
  sock.ev.on('messages.upsert',async({messages,type})=>{
+  rememberStatuses(messages);
   if(type!=='notify') return;
   for(const msg of messages){
    if(!msg.message||msg.key.fromMe) continue;
@@ -76,6 +79,32 @@ async function startBot(){
      await sock.sendMessage(jid,{text:'🎨 Image එක හදමින් ඉන්නවා...'});
      await sock.sendMessage(jid,{image:await imagine(args),caption:'✨ Created by SUDDA BOT'}); continue;
     }
+    if(command===prefix+'tts'){
+     await sock.sendMessage(jid,{text:'🎙️ Voice එක හදමින් ඉන්නවා...'});
+     const speech=await tts(args);
+     await sock.sendMessage(jid,{audio:speech,mimetype:'audio/mpeg',fileName:'sudda-voice.mp3'});
+     continue;
+    }
+    if(command===prefix+'transcribe'){
+     const transcript=await transcribe(sock,msg);
+     await sock.sendMessage(jid,{text:'📝 *Transcription*\n'+transcript});
+     continue;
+    }
+    if(command===prefix+'toaudio'){
+     const audio=await toAudio(sock,msg);
+     await sock.sendMessage(jid,{audio,mimetype:'audio/mpeg',fileName:'sudda-audio.mp3'});
+     continue;
+    }
+    if(command===prefix+'tovoice'){
+     const audio=await toAudio(sock,msg);
+     const voice=await asVoiceNote(audio);
+     await sock.sendMessage(jid,{audio:voice,mimetype:'audio/ogg; codecs=opus',ptt:true});
+     continue;
+    }
+    if(command===prefix+'story'){
+     await sendLatestStory(sock,jid,args);
+     continue;
+    }
     if(command===prefix+'calc'){await sock.sendMessage(jid,{text:await calculate(args)});continue;}
     if(command===prefix+'qr'){
      const image=await makeQR(args);
@@ -88,7 +117,7 @@ async function startBot(){
     await checkAutoReply(sock,msg,jid,input);
    }catch(err){
     console.error('Message handler error:',err);
-    const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල OPENAI_API_KEY එක add කරන්න කියන්න.':(command===prefix+'dl'||command===prefix+'download')?'⚠️ '+String(err.message||'Download failed').slice(0,220):'⚠️ වැඩේ කරද්දී ගැටලුවක් ආවා. නැවත උත්සාහ කරන්න.';
+    const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල OPENAI_API_KEY එක add කරන්න කියන්න.':(command===prefix+'dl'||command===prefix+'download')?'⚠️ '+String(err.message||'Download failed').slice(0,220):'⚠️ '+String(err.message||'වැඩේ කරද්දී ගැටලුවක් ආවා.').slice(0,220);
     await sock.sendMessage(jid,{text:message});
    }
   }
