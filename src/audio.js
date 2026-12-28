@@ -1,4 +1,5 @@
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -57,15 +58,13 @@ async function transcribe(sock, msg) {
     throw new Error('Audio file එක හිස් හෝ 20MB සීමාව ඉක්මවලා.');
   }
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sudda-transcribe-'));
-  const file = path.join(dir, 'input.' + (media.mimetype?.includes('ogg') ? 'ogg' : media.mimetype?.includes('mp4') ? 'm4a' : 'bin'));
+  const file = path.join(dir, 'input.mp3');
   try {
-    await fs.writeFile(file, buffer);
+    const raw = path.join(dir, 'source.bin');
+    await fs.writeFile(raw, buffer);
+    await runFfmpeg(['-y', '-i', raw, '-vn', '-codec:a', 'libmp3lame', '-b:a', '96k', file]);
     const result = await client().audio.transcriptions.create({
-      file: await fs.open(file, 'r').then(handle => {
-        const stream = require('node:fs').createReadStream(file);
-        handle.close();
-        return stream;
-      }),
+      file: fsSync.createReadStream(file),
       model: process.env.OPENAI_TRANSCRIBE_MODEL || 'whisper-1'
     });
     return result.text?.trim() || 'කථාව හඳුනාගන්න බැරි වුණා.';
