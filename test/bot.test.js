@@ -39,3 +39,15 @@ test('owner-only menu refuses non-owner', async () => {
   await handleMenuInput(sock, 'test@s.whatsapp.net', '3', false);
   assert.match(sent.at(-1).text, /Ownerට පමණයි/);
 });
+
+
+test('owner panel blocks non-owners and displays owner commands', async () => {
+  const { handleAdminCommand } = require('../src/admin');
+  const sent = [];
+  const sock = { sendMessage: async (jid, payload) => sent.push(payload) };
+  const msg = { key: { participant: '94700000000@s.whatsapp.net' }, message: {} };
+  assert.equal(await handleAdminCommand(sock, msg, 'test@g.us', '.owner', '', false), true);
+  assert.match(sent[0].text, /Ownerට පමණයි/);
+  assert.equal(await handleAdminCommand(sock, msg, 'test@g.us', '.owner', '', true), true);
+  assert.match(sent[1].text, /premium add/);
+});
