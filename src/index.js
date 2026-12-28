@@ -135,7 +135,7 @@ function extractMessageInput(c) {
  if (nativeParams) {
   try {
    const parsed = typeof nativeParams === 'string' ? JSON.parse(nativeParams) : nativeParams;
-   nativeId = parsed.id || parsed.selectedId || parsed.row_id || parsed.button_id || '';
+   nativeId = parsed.id || parsed.selectedId || parsed.selectedRowId || parsed.rowId || parsed.row_id || parsed.button_id || '';
   } catch { nativeId = ''; }
  }
  return String(c.conversation || c.extendedTextMessage?.text || c.imageMessage?.caption ||
