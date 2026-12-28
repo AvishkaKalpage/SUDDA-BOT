@@ -11,6 +11,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 - Voice/audio transcription: reply to an audio message with `.transcribe`.
 - Audio tools: reply to a video with `.toaudio` (MP3) or `.tovoice` (WhatsApp voice note).
 - Public video downloader: `.dl https://...`.
+- Music search: `.music song name` returns public YouTube search links.
 - MP3 extraction: `.mp3 https://...` (only download audio you own or are authorized to use).
 - Story saver: `.story 947XXXXXXXX` saves the latest cached WhatsApp status from that contact; `.story [public story URL]` attempts to download a public video story.
 - Calculator, QR generator and weather lookup.
@@ -38,7 +39,7 @@ See [DEPLOY.md](DEPLOY.md) for Railway setup. Persist both the WhatsApp auth dir
 - Story saving only works for image/video statuses actually delivered to the bot account. The status cache is in memory, lasts up to 24 hours and is lost when the process restarts. It cannot bypass another person's status privacy settings.
 - Sinhala TTS pronunciation/voice quality can vary. TTS and transcription require a configured OpenAI API key and available API credits.
 - Premium requests and manual owner grants are implemented, but payment collection and automatic premium-only feature restrictions are not.
-- Music catalogue search/streaming is not included; audio extraction/conversion tools are provided.
+- Music search returns YouTube links; in-chat music streaming is not included.
 - Downloaders support public links only, with a 10-minute and 45 MB limit. Private/login-only content is not supported. Only download content you have permission to use.
 - Baileys is an unofficial WhatsApp Web integration. WhatsApp may change compatibility or restrict accounts. Use a separate number and follow applicable platform terms.
 
