@@ -116,7 +116,7 @@ async function startBot(){
      continue;
     }
     if(command===prefix+'story'){
-     if(/^https:\/\//i.test(args)){
+     if(/^https?:\/\//i.test(args)){
       let result;
       try{
        result=await downloadVideo(args);
