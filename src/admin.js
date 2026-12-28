@@ -64,7 +64,8 @@ async function handleAdminCommand(sock, msg, jid, command, args, isOwner) {
   }
 
   const mentions = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
-  const target = mentions[0] || rest.find(value => /^\d{9,15}$/.test(value))?.replace(/\D/g, '') + '@s.whatsapp.net';
+  const phone = rest.find(value => /^\d{9,15}$/.test(value));
+  const target = mentions[0] || (phone ? phone.replace(/\D/g, '') + '@s.whatsapp.net' : '');
   if (!target || !target.includes('@s.whatsapp.net')) {
     await sock.sendMessage(jid, { text: 'User කෙනෙක් mention කරන්න හෝ country code සමඟ number එක දෙන්න.' });
     return true;
