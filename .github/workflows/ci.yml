@@ -19,4 +19,6 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Check JavaScript syntax
+        run: find src test -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Run automated tests
         run: npm test
