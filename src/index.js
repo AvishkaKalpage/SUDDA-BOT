@@ -45,7 +45,7 @@ async function startBot(){
  activeSocket = sock;
  starting = false;
  sock.ev.on('connection.update',({connection,lastDisconnect,qr})=>{
-  if(qr) { console.log('📲 WhatsApp QR received. Scan this QR to pair:'); qrcode.generate(qr,{small:true}); }
+  if(qr && !pairingNumber) { console.log('📲 WhatsApp QR received. Scan this QR to pair:'); qrcode.generate(qr,{small:true}); }
   if(connection) console.log('WhatsApp connection state:',connection);
   if(connection==='open') console.log('✅ '+botName+' connected!');
   if(connection==='close'){
@@ -58,6 +58,22 @@ async function startBot(){
   }
  });
  sock.ev.on('creds.update',saveCreds);
+ // Pairing-code login: set PAIRING_NUMBER in Railway (international format, digits only).
+ const pairingNumber = String(process.env.PAIRING_NUMBER || '').replace(/\\D/g, '');
+ if (!state.creds.registered && pairingNumber) {
+  setTimeout(async () => {
+   try {
+    if (state.creds.registered || shuttingDown) return;
+    const code = await sock.requestPairingCode(pairingNumber);
+    console.log('🔐 WhatsApp pairing code:', code);
+    console.log('Open WhatsApp → Linked devices → Link a device → Link with phone number instead.');
+   } catch (error) {
+    console.error('Could not generate WhatsApp pairing code:', error.message || error);
+   }
+  }, 3000);
+ } else if (!state.creds.registered) {
+  console.log('Set PAIRING_NUMBER in Railway Variables (country code + number, digits only) to receive a pairing code.');
+ }
  sock.ev.on('group-participants.update',async update=>{try{await handleWelcome(sock,update);}catch(error){console.error('Welcome handler failed:',error);}});
  sock.ev.on('messages.upsert',async({messages,type})=>{
   rememberStatuses(messages);
