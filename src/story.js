@@ -4,13 +4,26 @@ const MAX_AGE = 24 * 60 * 60 * 1000;
 const MAX_CACHE = 250;
 const statuses = new Map();
 
+function unwrapMessage(message) {
+  let current = message || {};
+  for (let i = 0; i < 5; i++) {
+    const next = current.ephemeralMessage?.message ||
+      current.viewOnceMessage?.message ||
+      current.viewOnceMessageV2?.message ||
+      current.documentWithCaptionMessage?.message;
+    if (!next) break;
+    current = next;
+  }
+  return current;
+}
+
 function rememberStatuses(messages) {
   const now = Date.now();
   for (const msg of messages || []) {
     if (msg.key?.remoteJid !== 'status@broadcast' || !msg.message) continue;
     const sender = msg.key.participant || msg.key.remoteJid;
     if (!sender || sender === 'status@broadcast') continue;
-    const content = msg.message;
+    const content = unwrapMessage(msg.message);
     if (!content.imageMessage && !content.videoMessage) continue;
     const key = sender + ':' + (msg.key.id || now);
     statuses.set(key, { msg, sender, receivedAt: now });
@@ -39,7 +52,7 @@ async function sendLatestStory(sock, jid, number) {
     logger: console,
     reuploadRequest: sock.updateMediaMessage
   });
-  const content = item.msg.message;
+  const content = unwrapMessage(item.msg.message);
   if (content.imageMessage) {
     await sock.sendMessage(jid, { image: buffer, caption: '📱 Status copy • SUDDA BOT' });
   } else {
