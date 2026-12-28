@@ -7,6 +7,7 @@ const {botName,ownerNumber,prefix}=require('./config');
 const {sendHome,sendCategory}=require('./menu');
 const {makeSticker,stickerToImage}=require('./media');
 const {askAI,imagine}=require('./ai');
+const {calculate,makeQR,weather}=require('./utilities');
 
 async function startBot(){
  const {state,saveCreds}=await useMultiFileAuthState('auth_info');
@@ -38,16 +39,18 @@ async function startBot(){
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ai'){
      await sock.sendMessage(jid,{text:'🤖 SUDDA AI හිතමින් ඉන්නවා...'});
-     const answer=await askAI(args);
-     await sock.sendMessage(jid,{text:answer});
-     continue;
+     await sock.sendMessage(jid,{text:await askAI(args)}); continue;
     }
     if(command===prefix+'imagine'){
      await sock.sendMessage(jid,{text:'🎨 Image එක හදමින් ඉන්නවා...'});
-     const image=await imagine(args);
-     await sock.sendMessage(jid,{image,caption:'✨ Created by SUDDA BOT'});
-     continue;
+     await sock.sendMessage(jid,{image:await imagine(args),caption:'✨ Created by SUDDA BOT'}); continue;
     }
+    if(command===prefix+'calc'){await sock.sendMessage(jid,{text:await calculate(args)});continue;}
+    if(command===prefix+'qr'){
+     const image=await makeQR(args);
+     await sock.sendMessage(jid,{image,caption:'📱 QR created by SUDDA BOT'}); continue;
+    }
+    if(command===prefix+'weather'){await sock.sendMessage(jid,{text:await weather(args)});continue;}
     if(command===prefix+'ping'){await sock.sendMessage(jid,{text:'🏓 Pong! SUDDA BOT is online.'});continue;}
     if(command===prefix+'about'){await sock.sendMessage(jid,{text:'*'+botName+'*\nWhatsApp multi-purpose bot.\nOwner: '+(ownerNumber||'Not configured')});continue;}
     if(command===prefix+'help') await sendHome(sock,jid);
