@@ -1,37 +1,104 @@
 const menus = {
- home:{title:'🏠 SUDDA BOT | MAIN MENU',body:'ඔබට අවශ්‍ය සේවාව තෝරන්න 👇',buttons:[['menu_sticker','🎨 Sticker Maker'],['menu_media','🎬 Video & Image'],['menu_ai','🤖 AI Features']]},
- more:{title:'📚 MORE FEATURES',body:'තවත් සේවාවක් තෝරන්න 👇',buttons:[['menu_download','📥 Download Center'],['menu_utils','🧰 Daily Utilities'],['menu_group','👥 Group Management']]},
- extras:{title:'✨ EXTRA FEATURES',body:'අමතර සේවා තෝරන්න 👇',buttons:[['menu_voice','🎙️ Sinhala Voice'],['menu_music','🎵 Music & Audio'],['menu_story','📱 Story Downloader']]},
- account:{title:'👑 ACCOUNT & SETTINGS',body:'ගිණුම් සේවා තෝරන්න 👇',buttons:[['menu_premium','💎 Premium Membership'],['menu_auto','💬 Auto Reply & Welcome'],['menu_owner','⚙️ Owner Admin Panel']]}
+  home: {
+    title: '🏠 SUDDA BOT | MAIN MENU',
+    body: 'අංකයක් reply කරන්න 👇\n\n1️⃣ Sticker Maker\n2️⃣ Video & Image\n3️⃣ AI Features\n4️⃣ More Features\n5️⃣ Extra Features\n6️⃣ Account & Settings\n\nඋදා: 1 යවන්න.'
+  },
+  more: {
+    title: '📚 MORE FEATURES',
+    body: 'අංකයක් යවන්න 👇\n\n1️⃣ Download Center\n2️⃣ Daily Utilities\n3️⃣ Group Management\n0️⃣ Home'
+  },
+  extras: {
+    title: '✨ EXTRA FEATURES',
+    body: 'අංකයක් යවන්න 👇\n\n1️⃣ Sinhala Voice (coming soon)\n2️⃣ Music & Audio (coming soon)\n3️⃣ Story Downloader (coming soon)\n0️⃣ Home'
+  },
+  account: {
+    title: '👑 ACCOUNT & SETTINGS',
+    body: 'අංකයක් යවන්න 👇\n\n1️⃣ Premium Membership (coming soon)\n2️⃣ Auto Reply & Welcome\n3️⃣ Owner Admin Panel\n0️⃣ Home'
+  }
 };
-const pages={
- menu_sticker:['🎨 STICKER MAKER','• .sticker — image/video එකක් sticker කරන්න\n• .toimg — sticker එක image කරන්න'],
- menu_media:['🎬 VIDEO & IMAGE TOOLS','• .sticker — image/video sticker\n• .toimg — sticker to PNG'],
- menu_ai:['🤖 AI FEATURES','• .ai [question] — AI chat\n• .imagine [prompt] — AI image\n⚙️ OpenAI API key අවශ්‍යයි'],
- menu_download:['📥 DOWNLOAD CENTER','• .dl [link] — public video download\n• .download [link] — same command\n\nYouTube / Instagram / Facebook / TikTok public links.\n⚠️ Max 45MB, max 10 minutes. Private/login videos support නැහැ.'],
- menu_utils:['🧰 DAILY UTILITIES','• .weather [city] — live weather\n• .calc [expression] — calculator\n• .qr [text] — QR code'],
- menu_group:['👥 GROUP MANAGEMENT','• .welcome on/off\n• .antilink on/off\n• .kick @user\n• .promote / .demote\n⚠️ Botට group admin අවසර අවශ්‍යයි'],
- menu_voice:['🎙️ SINHALA VOICE','🚧 Sinhala TTS සහ voice-to-text තවම implement කරලා නැහැ.'],
- menu_music:['🎵 MUSIC & AUDIO','🚧 Music search සහ audio tools තවම implement කරලා නැහැ.'],
- menu_story:['📱 STORY DOWNLOADER','🚧 Story download තවම implement කරලා නැහැ.'],
- menu_premium:['💎 PREMIUM MEMBERSHIP','🚧 Premium plans තවම implement කරලා නැහැ.'],
- menu_auto:['💬 AUTO REPLY & WELCOME','• .setreply trigger | reply\n• .autoreply on/off\n• .welcome on/off (groups)'],
- menu_owner:['⚙️ OWNER ADMIN PANEL','🚧 Owner tools තවම implement කරලා නැහැ.']
+
+const pages = {
+  menu_sticker: ['🎨 STICKER MAKER', '• .sticker — image/video එකක් sticker කරන්න\n• .toimg — sticker එක image කරන්න'],
+  menu_media: ['🎬 VIDEO & IMAGE TOOLS', '• .sticker — image/video sticker\n• .toimg — sticker to PNG'],
+  menu_ai: ['🤖 AI FEATURES', '• .ai [question] — AI chat\n• .imagine [prompt] — AI image\n⚙️ OpenAI API key අවශ්‍යයි'],
+  menu_download: ['📥 DOWNLOAD CENTER', '• .dl [link] — public video download\n• .download [link] — same command\n\nYouTube / Instagram / Facebook / TikTok public links.\n⚠️ Max 45MB, max 10 minutes. Private/login videos support නැහැ.'],
+  menu_utils: ['🧰 DAILY UTILITIES', '• .weather [city] — live weather\n• .calc [expression] — calculator\n• .qr [text] — QR code'],
+  menu_group: ['👥 GROUP MANAGEMENT', '• .welcome on/off\n• .antilink on/off\n• .kick @user\n• .promote / .demote\n⚠️ Botට group admin අවසර අවශ්‍යයි'],
+  menu_voice: ['🎙️ SINHALA VOICE', '🚧 Sinhala TTS සහ voice-to-text තවම implement කරලා නැහැ.'],
+  menu_music: ['🎵 MUSIC & AUDIO', '🚧 Music search සහ audio tools තවම implement කරලා නැහැ.'],
+  menu_story: ['📱 STORY DOWNLOADER', '🚧 Story download තවම implement කරලා නැහැ.'],
+  menu_premium: ['💎 PREMIUM MEMBERSHIP', '🚧 Premium plans තවම implement කරලා නැහැ.'],
+  menu_auto: ['💬 AUTO REPLY & WELCOME', '• .setreply trigger | reply\n• .autoreply on/off\n• .welcome on/off (groups)'],
+  menu_owner: ['⚙️ OWNER ADMIN PANEL', '🚧 Owner tools තවම implement කරලා නැහැ.']
 };
-const makeButtons = pairs => pairs.map(([buttonId,label])=>({buttonId,buttonText:{displayText:label},type:1}));
-async function sendHome(sock,jid){
- const m=menus.home;
- await sock.sendMessage(jid,{text:'*'+m.title+'*\n\n'+m.body,footer:'SUDDA BOT • Select a category',buttons:makeButtons(m.buttons),headerType:1});
- await sock.sendMessage(jid,{text:'*MORE MENU*\nතවත් සේවාවක් තෝරන්න 👇',buttons:makeButtons([['menu_more','📚 More Features'],['menu_extras','✨ Extra Features'],['menu_account','👑 Account & Settings']]),headerType:1});
+
+const sessions = new Map();
+
+async function sendHome(sock, jid) {
+  sessions.set(jid, 'home');
+  const m = menus.home;
+  await sock.sendMessage(jid, { text: '*' + m.title + '*\n\n' + m.body + '\n\nSUDDA BOT • Reply with a number' });
 }
-async function sendCategory(sock,jid,id,isOwner){
- if(id==='menu_home'||id==='menu_back') return sendHome(sock,jid);
- if(['menu_more','menu_extras','menu_account'].includes(id)){
-  const m=menus[id.slice(5)];
-  return sock.sendMessage(jid,{text:'*'+m.title+'*\n\n'+m.body,footer:'SUDDA BOT',buttons:makeButtons([...m.buttons,['menu_home','🏠 Home']]),headerType:1});
- }
- if(id==='menu_owner'&&!isOwner) return sock.sendMessage(jid,{text:'⛔ මෙම menu එක Bot Ownerට පමණයි.'});
- const p=pages[id]; if(!p) return false;
- return sock.sendMessage(jid,{text:'*'+p[0]+'*\n\n'+p[1],footer:'SUDDA BOT',buttons:makeButtons([['menu_back','⬅️ Back'],['menu_home','🏠 Home']]),headerType:1});
+
+async function sendCategory(sock, jid, id, isOwner) {
+  if (id === 'menu_home' || id === 'menu_back') return sendHome(sock, jid);
+  if (['menu_more', 'menu_extras', 'menu_account'].includes(id)) {
+    const section = id.slice(5);
+    sessions.set(jid, section);
+    const m = menus[section];
+    return sock.sendMessage(jid, { text: '*' + m.title + '*\n\n' + m.body });
+  }
+  if (id === 'menu_owner' && !isOwner) {
+    await sock.sendMessage(jid, { text: '⛔ මෙම menu එක Bot Ownerට පමණයි.' });
+    return;
+  }
+  const p = pages[id];
+  if (!p) return false;
+  sessions.set(jid, id);
+  await sock.sendMessage(jid, { text: '*' + p[0] + '*\n\n' + p[1] + '\n\n0️⃣ Home වෙත යන්න' });
+  return true;
 }
-module.exports={sendHome,sendCategory};
+
+async function handleMenuInput(sock, jid, input, isOwner) {
+  const value = String(input || '').trim();
+  if (/^(menu|\.menu|\.help)$/i.test(value)) {
+    await sendHome(sock, jid);
+    return true;
+  }
+  if (!/^\d+$/.test(value)) return false;
+  const page = sessions.get(jid) || 'home';
+  const n = Number(value);
+  if (n === 0) {
+    await sendHome(sock, jid);
+    return true;
+  }
+  const choices = {
+    home: ['menu_sticker', 'menu_media', 'menu_ai', 'menu_more', 'menu_extras', 'menu_account'],
+    more: ['menu_download', 'menu_utils', 'menu_group'],
+    extras: ['menu_voice', 'menu_music', 'menu_story'],
+    account: ['menu_premium', 'menu_auto', 'menu_owner']
+  };
+  const direct = {
+    menu_sticker: ['menu_sticker', 'menu_media', 'menu_ai'],
+    menu_media: ['menu_sticker', 'menu_media', 'menu_ai'],
+    menu_ai: ['menu_sticker', 'menu_media', 'menu_ai'],
+    menu_download: ['menu_download', 'menu_utils', 'menu_group'],
+    menu_utils: ['menu_download', 'menu_utils', 'menu_group'],
+    menu_group: ['menu_download', 'menu_utils', 'menu_group'],
+    menu_voice: ['menu_voice', 'menu_music', 'menu_story'],
+    menu_music: ['menu_voice', 'menu_music', 'menu_story'],
+    menu_story: ['menu_voice', 'menu_music', 'menu_story'],
+    menu_premium: ['menu_premium', 'menu_auto', 'menu_owner'],
+    menu_auto: ['menu_premium', 'menu_auto', 'menu_owner'],
+    menu_owner: ['menu_premium', 'menu_auto', 'menu_owner']
+  };
+  const ids = choices[page] || direct[page] || choices.home;
+  if (n < 1 || n > ids.length) {
+    await sock.sendMessage(jid, { text: '⚠️ වලංගු අංකයක් තෝරන්න. 0 යවලා Home menu එකට යන්න.' });
+    return true;
+  }
+  await sendCategory(sock, jid, ids[n - 1], isOwner);
+  return true;
+}
+
+module.exports = { sendHome, sendCategory, handleMenuInput };
