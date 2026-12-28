@@ -112,7 +112,15 @@ async function startBot(){
      continue;
     }
     if(command===prefix+'story'){
-     await sendLatestStory(sock,jid,args);
+     if(/^https:\/\//i.test(args)){
+      let result;
+      try{
+       result=await downloadVideo(args);
+       await sock.sendMessage(jid,{video:{url:result.file},caption:'📱 Public story • '+result.title,mimetype:'video/mp4'});
+      }finally{if(result) cleanupDownload(result.dir);}
+     }else{
+      await sendLatestStory(sock,jid,args);
+     }
      continue;
     }
     if(command===prefix+'calc'){await sock.sendMessage(jid,{text:await calculate(args)});continue;}
