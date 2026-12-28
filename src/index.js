@@ -77,14 +77,21 @@ async function startBot(){
  sock.ev.on('group-participants.update',async update=>{try{await handleWelcome(sock,update);}catch(error){console.error('Welcome handler failed:',error);}});
  sock.ev.on('messages.upsert',async({messages,type})=>{
   rememberStatuses(messages);
+  console.log('📩 Incoming WhatsApp event:', { type, count: messages?.length || 0 });
   if(type!=='notify') return;
   for(const msg of messages){
-   if(!msg.message||msg.key.fromMe) continue;
-   const jid=msg.key.remoteJid; const sender=(msg.key.participant||jid).split('@')[0].replace(/\D/g,'');
+   if(!msg.message) { console.log('⚠️ Incoming message has no content'); continue; }
+   if(msg.key.fromMe) { console.log('↩️ Ignoring own outgoing message'); continue; }
+   const jid=msg.key.remoteJid;
+   if(!jid || jid==='status@broadcast' || jid.endsWith('@broadcast')) continue;
+   const sender=(msg.key.participant||jid).split('@')[0].replace(/\D/g,'');
+   console.log('📨 Message received from:', jid, 'message types:', Object.keys(msg.message));
+
    const isOwner=!!ownerNumber&&sender===ownerNumber; const c=msg.message;
    try{await checkAntiLink(sock,msg,jid,(msg.key.participant||jid));}catch(error){console.error('Anti-link check failed:',error.message);}
    const input=extractMessageInput(c);
-   if(!input) continue;
+   if(!input) { console.log('⚠️ Message received but no text/caption could be extracted'); continue; }
+   console.log('🧾 Extracted incoming text:', input.slice(0,120));
    const command=input.split(/\s+/)[0].toLowerCase();
    const args=input.slice(command.length).trim();
    try{
@@ -188,6 +195,14 @@ async function startBot(){
 }
 
 function extractMessageInput(c) {
+ // WhatsApp may wrap text inside ephemeral, view-once, or document-with-caption containers.
+ for (let i=0; i<5 && c; i++) {
+  const wrapped = c.ephemeralMessage?.message || c.viewOnceMessage?.message ||
+   c.viewOnceMessageV2?.message || c.viewOnceMessageV2Extension?.message ||
+   c.documentWithCaptionMessage?.message;
+  if (!wrapped) break;
+  c = wrapped;
+ }
  const nativeParams = c.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
  let nativeId = '';
  if (nativeParams) {
