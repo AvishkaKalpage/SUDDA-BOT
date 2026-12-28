@@ -36,7 +36,7 @@ const sessions = new Map();
 const { proto, generateWAMessageFromContent } = require('@whiskeysockets/baileys');
 
 async function sendMenu(sock, jid, title, body, buttons) {
-  const text = '*' + title + '*\\n\\n' + body;
+  const text = '*' + title + '*\n\n' + body;
   if (typeof sock.relayMessage === 'function' && sock.user?.id) {
     try {
       const nativeButtons = buttons.map(([label, id]) => ({
@@ -64,13 +64,20 @@ async function sendMenu(sock, jid, title, body, buttons) {
       console.error('Interactive menu failed; using text menu:', error.message);
     }
   }
-  await sock.sendMessage(jid, { text: text + '\\n\\n' + buttons.map((b, i) => (i + 1) + '️⃣ ' + b[0]).join('\\n') + '\\n\\nඅංකයක් reply කරන්න.' });
+  await sock.sendMessage(jid, { text: text + '\n\n' + buttons.map((b, i) => (i + 1) + '️⃣ ' + b[0]).join('\n') + '\n\nඅංකයක් reply කරන්න.' });
 }
 
 async function sendHome(sock, jid) {
   sessions.set(jid, 'home');
   const m = menus.home;
-  await sock.sendMessage(jid, { text: '*' + m.title + '*\n\n' + m.body + '\n\nSUDDA BOT • Reply with a number' });
+  await sendMenu(sock, jid, m.title, m.body, [
+    ['Sticker Maker', 'menu_sticker'],
+    ['Video & Image', 'menu_media'],
+    ['AI Features', 'menu_ai'],
+    ['More Features', 'menu_more'],
+    ['Extra Features', 'menu_extras'],
+    ['Account & Settings', 'menu_account']
+  ]);
 }
 
 async function sendCategory(sock, jid, id, isOwner) {
@@ -79,7 +86,12 @@ async function sendCategory(sock, jid, id, isOwner) {
     const section = id.slice(5);
     sessions.set(jid, section);
     const m = menus[section];
-    return sock.sendMessage(jid, { text: '*' + m.title + '*\n\n' + m.body });
+    const buttonSets = {
+      more: [['Download Center', 'menu_download'], ['Daily Utilities', 'menu_utils'], ['Group Management', 'menu_group'], ['Home', 'menu_home']],
+      extras: [['Sinhala Voice', 'menu_voice'], ['Music & Audio', 'menu_music'], ['Story Downloader', 'menu_story'], ['Home', 'menu_home']],
+      account: [['Premium Membership', 'menu_premium'], ['Auto Reply & Welcome', 'menu_auto'], ['Owner Admin Panel', 'menu_owner'], ['Home', 'menu_home']]
+    };
+    return sendMenu(sock, jid, m.title, m.body, buttonSets[section]);
   }
   if (id === 'menu_owner' && !isOwner) {
     await sock.sendMessage(jid, { text: '⛔ මෙම menu එක Bot Ownerට පමණයි.' });
@@ -88,7 +100,7 @@ async function sendCategory(sock, jid, id, isOwner) {
   const p = pages[id];
   if (!p) return false;
   sessions.set(jid, id);
-  await sock.sendMessage(jid, { text: '*' + p[0] + '*\n\n' + p[1] + '\n\n0️⃣ Home වෙත යන්න' });
+  await sendMenu(sock, jid, p[0], p[1], [['Home', 'menu_home']]);
   return true;
 }
 
