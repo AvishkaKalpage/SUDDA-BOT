@@ -35,7 +35,6 @@ async function makeSticker(sock, msg, jid) {
     return;
   }
   const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
-  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(source, 'buffer', {}, { logger: console, reuploadRequest: sock.updateMediaMessage });
   let webp;
   if (video) {
