@@ -65,8 +65,49 @@ async function downloadVideo(input) {
   }
 }
 
+async function downloadAudio(input) {
+  const url = validateUrl(input);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sudda-audio-dl-'));
+  const output = path.join(dir, '%(title).80B-%(id)s.%(ext)s');
+  try {
+    const info = await ytdlp(url, {
+      dumpSingleJson: true,
+      noWarnings: true,
+      noPlaylist: true,
+      skipDownload: true,
+      socketTimeout: 20
+    }, { timeout: 60000, windowsHide: true });
+    if (info.duration && info.duration > 600) throw new Error('විනාඩි 10ට වැඩි audio download කරන්න බැහැ.');
+    await ytdlp(url, {
+      noWarnings: true,
+      noPlaylist: true,
+      noPart: true,
+      maxFilesize: '45M',
+      format: 'bestaudio/best',
+      extractAudio: true,
+      audioFormat: 'mp3',
+      audioQuality: '5',
+      output,
+      restrictFilenames: true,
+      socketTimeout: 20
+    }, { timeout: 180000, windowsHide: true });
+    const files = fs.readdirSync(dir).filter(name => !name.endsWith('.part') && fs.statSync(path.join(dir, name)).isFile());
+    if (!files.length) throw new Error('Audio file එක ලැබුණේ නැහැ. Link එක private/unsupported වෙන්න පුළුවන්.');
+    const file = path.join(dir, files[0]);
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || stat.size > MAX_BYTES) throw new Error('Audio එක 45MB සීමාව ඉක්මවලා.');
+    return { file, dir, title: info.title || 'SUDDA BOT audio' };
+  } catch (error) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    if (error.message?.includes('max-filesize') || error.message?.includes('File is larger')) {
+      throw new Error('Audio එක 45MB සීමාව ඉක්මවලා.');
+    }
+    throw error;
+  }
+}
+
 function cleanupDownload(dir) {
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 }
 
-module.exports = { downloadVideo, cleanupDownload, validateUrl };
+module.exports = { downloadVideo, downloadAudio, cleanupDownload, validateUrl };
