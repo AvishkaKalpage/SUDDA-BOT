@@ -120,7 +120,9 @@ async function startBot(){
       let result;
       try{
        result=await downloadVideo(args);
-       await sock.sendMessage(jid,{video:{url:result.file},caption:'📱 Public story • '+result.title,mimetype:'video/mp4'});
+       const ext=result.file.split('.').pop().toLowerCase();
+       if(['jpg','jpeg','png','webp'].includes(ext)) await sock.sendMessage(jid,{image:{url:result.file},caption:'📱 Public story • '+result.title});
+       else await sock.sendMessage(jid,{video:{url:result.file},caption:'📱 Public story • '+result.title,mimetype:'video/mp4'});
       }finally{if(result) cleanupDownload(result.dir);}
      }else{
       await sendLatestStory(sock,jid,args);
