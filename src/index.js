@@ -32,8 +32,8 @@ async function startBot(){
    if(!msg.message||msg.key.fromMe) continue;
    const jid=msg.key.remoteJid; const sender=(msg.key.participant||jid).split('@')[0].replace(/\D/g,'');
    const isOwner=!!ownerNumber&&sender===ownerNumber; const c=msg.message;
-   await checkAntiLink(sock,msg,jid,(msg.key.participant||jid));
-   const input=(c.conversation||c.extendedTextMessage?.text||c.imageMessage?.caption||c.videoMessage?.caption||c.buttonsResponseMessage?.selectedButtonId||c.templateButtonReplyMessage?.selectedId||c.listResponseMessage?.singleSelectReply?.selectedRowId||'').trim();
+   try{await checkAntiLink(sock,msg,jid,(msg.key.participant||jid));}catch(error){console.error('Anti-link check failed:',error.message);}
+   const input=(c.conversation||c.extendedTextMessage?.text||c.imageMessage?.caption||c.videoMessage?.caption||c.documentMessage?.caption||c.buttonsResponseMessage?.selectedButtonId||c.templateButtonReplyMessage?.selectedId||c.listResponseMessage?.singleSelectReply?.selectedRowId||c.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson||'').trim();
    if(!input) continue;
    const command=input.split(/\s+/)[0].toLowerCase();
    const args=input.slice(command.length).trim();
