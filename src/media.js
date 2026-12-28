@@ -4,7 +4,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const ffmpegPath = require('ffmpeg-static');
-const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 
 function getMediaMessage(msg) {
   const context = msg.message?.extendedTextMessage?.contextInfo;
@@ -35,6 +34,8 @@ async function makeSticker(sock, msg, jid) {
     await sock.sendMessage(jid, { text: '📸 Image/video එකකට .sticker caption එක දාන්න, නැත්නම් media එකකට reply කරලා .sticker යවන්න.' });
     return;
   }
+  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
+  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(source, 'buffer', {}, { logger: console, reuploadRequest: sock.updateMediaMessage });
   let webp;
   if (video) {
@@ -70,6 +71,7 @@ async function stickerToImage(sock, msg, jid) {
     await sock.sendMessage(jid, { text: '🖼️ Sticker එකකට reply කරලා .toimg යවන්න.' });
     return;
   }
+  const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(source, 'buffer', {}, { logger: console, reuploadRequest: sock.updateMediaMessage });
   const png = await sharp(buffer, { animated: false }).png().toBuffer();
   await sock.sendMessage(jid, { image: png, caption: 'Converted by SUDDA BOT' });
