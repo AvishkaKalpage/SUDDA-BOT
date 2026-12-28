@@ -8,6 +8,7 @@ const ffmpegPath = require('ffmpeg-static');
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 function client() {
   if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY is not configured');
@@ -81,6 +82,7 @@ async function toAudio(sock, msg) {
     logger: console,
     reuploadRequest: sock.updateMediaMessage
   });
+  if (!Buffer.isBuffer(buffer) || buffer.length > MAX_VIDEO_BYTES) throw new Error('Video එක 50MB සීමාව ඉක්මවලා.');
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sudda-audio-'));
   const input = path.join(dir, 'input.mp4');
   const output = path.join(dir, 'audio.mp3');
