@@ -8,7 +8,7 @@ const pages={
  menu_sticker:['🎨 STICKER MAKER','• .sticker — image/video එකක් sticker කරන්න\\n• .toimg — sticker එක image කරන්න'],
  menu_media:['🎬 VIDEO & IMAGE TOOLS','• .sticker — image/video sticker\\n• .toimg — sticker to PNG\\n🚧 තවත් media tools ඉදිරියේදී'],
  menu_ai:['🤖 AI FEATURES','• .ai [question] — AI chat\\n• .imagine [prompt] — AI image\\n⚙️ OpenAI API key අවශ්‍යයි'],
- menu_download:['📥 DOWNLOAD CENTER','🚧 YouTube / Instagram / Facebook / TikTok downloader ඉදිරියේදී එකතු කරනවා.'],
+ menu_download:['📥 DOWNLOAD CENTER','• .dl [link] — public video download\\n• .download [link] — same command\\n\\nYouTube / Instagram / Facebook / TikTok public links.\\n⚠️ Max 45MB, max 10 minutes. Private/login videos support නැහැ.'],
  menu_utils:['🧰 DAILY UTILITIES','• .weather [city] — live weather\\n• .calc [expression] — calculator\\n• .qr [text] — QR code'],
  menu_group:['👥 GROUP MANAGEMENT','• .welcome on/off\\n• .antilink on/off\\n• .kick @user\\n• .promote / .demote\\n⚠️ Botට group admin අවසර අවශ්‍යයි'],
  menu_voice:['🎙️ SINHALA VOICE','🚧 Sinhala TTS සහ voice-to-text ඉදිරියේදී.'],
