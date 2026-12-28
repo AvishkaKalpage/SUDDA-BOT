@@ -15,7 +15,7 @@ function validateUrl(value) {
   let parsed;
   try { parsed = new URL(value); } catch { throw new Error('නිවැරදි link එකක් එවන්න.'); }
   if (parsed.protocol !== 'https:') throw new Error('HTTPS links පමණක් support කරනවා.');
-  if (!ALLOWED_HOSTS.some(host => parsed.hostname === host || parsed.hostname.endsWith('.' + host))) {
+  if (parsed.username || parsed.password || parsed.port) throw new Error('මේ link format එක support කරන්නේ නැහැ.');\n  if (!ALLOWED_HOSTS.some(host => parsed.hostname === host || parsed.hostname.endsWith('.' + host))) {
     throw new Error('YouTube, Instagram, Facebook හෝ TikTok public links පමණක් support කරනවා.');
   }
   return parsed.toString();
@@ -47,7 +47,7 @@ async function downloadVideo(input) {
       socketTimeout: 20
     }, { timeout: 180000, windowsHide: true });
 
-    const files = fs.readdirSync(dir).filter(name => !name.endsWith('.part'));
+    const files = fs.readdirSync(dir).filter(name => !name.endsWith('.part') && fs.statSync(path.join(dir, name)).isFile());
     if (!files.length) throw new Error('Video file එක ලැබුණේ නැහැ. Link එක private/unsupported වෙන්න පුළුවන්.');
     const file = path.join(dir, files[0]);
     const stat = fs.statSync(file);
