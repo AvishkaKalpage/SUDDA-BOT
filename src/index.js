@@ -10,7 +10,7 @@ const {askAI,imagine}=require('./ai');
 const {calculate,makeQR,weather}=require('./utilities');
 const {handleGroupCommand,checkAntiLink,handleWelcome}=require('./group');
 const {handleAutoCommand,checkAutoReply}=require('./autoreply');
-const {downloadVideo,cleanupDownload}=require('./downloader');
+const {downloadVideo,downloadAudio,cleanupDownload}=require('./downloader');
 const {handleAdminCommand}=require('./admin');
 const {tts,transcribe,toAudio,asVoiceNote}=require('./audio');
 const {rememberStatuses,sendLatestStory}=require('./story');
@@ -66,6 +66,16 @@ async function startBot(){
      try{
       result=await downloadVideo(args);
       await sock.sendMessage(jid,{video:{url:result.file},caption:'🎬 '+result.title+'\nDownloaded by SUDDA BOT',mimetype:'video/mp4'});
+     }finally{if(result) cleanupDownload(result.dir);}
+     continue;
+    }
+    if(command===prefix+'mp3'){
+     if(!args){await sock.sendMessage(jid,{text:'භාවිතය: '+prefix+'mp3 [public video link]'});continue;}
+     await sock.sendMessage(jid,{text:'🎵 MP3 එක සකස් කරමින් ඉන්නවා...'});
+     let result;
+     try{
+      result=await downloadAudio(args);
+      await sock.sendMessage(jid,{audio:{url:result.file},mimetype:'audio/mpeg',fileName:'sudda-audio.mp3',caption:'🎵 '+result.title+'\nOnly download audio you own or have permission to use.'});
      }finally{if(result) cleanupDownload(result.dir);}
      continue;
     }
