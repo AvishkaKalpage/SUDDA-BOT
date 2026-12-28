@@ -33,6 +33,39 @@ const pages = {
 };
 
 const sessions = new Map();
+const { proto, generateWAMessageFromContent } = require('@whiskeysockets/baileys');
+
+async function sendMenu(sock, jid, title, body, buttons) {
+  const text = '*' + title + '*\\n\\n' + body;
+  if (typeof sock.relayMessage === 'function' && sock.user?.id) {
+    try {
+      const nativeButtons = buttons.map(([label, id]) => ({
+        name: 'quick_reply',
+        buttonParamsJson: JSON.stringify({ display_text: label, id })
+      }));
+      const content = {
+        viewOnceMessage: {
+          message: {
+            messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },
+            interactiveMessage: proto.Message.InteractiveMessage.create({
+              body: proto.Message.InteractiveMessage.Body.create({ text }),
+              footer: proto.Message.InteractiveMessage.Footer.create({ text: 'SUDDA BOT' }),
+              nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
+                buttons: nativeButtons
+              })
+            })
+          }
+        }
+      };
+      const message = generateWAMessageFromContent(jid, content, { userJid: sock.user.id });
+      await sock.relayMessage(jid, message.message, { messageId: message.key.id });
+      return;
+    } catch (error) {
+      console.error('Interactive menu failed; using text menu:', error.message);
+    }
+  }
+  await sock.sendMessage(jid, { text: text + '\\n\\n' + buttons.map((b, i) => (i + 1) + '️⃣ ' + b[0]).join('\\n') + '\\n\\nඅංකයක් reply කරන්න.' });
+}
 
 async function sendHome(sock, jid) {
   sessions.set(jid, 'home');
