@@ -28,24 +28,28 @@ function validateUrl(value) {
 
 function ffmpeg(args) {
   return new Promise(resolve => {
-    execFile(ffmpegPath, ['-hide_banner', ...args], { timeout: 120000, windowsHide: true },
+    execFile(ffmpegPath, ['-hide_banner', ...args], { timeout: 300000, windowsHide: true },
       (error, _stdout, stderr) => resolve({ ok: !error, log: String(stderr) }));
   });
 }
 
-// What ffmpeg finds in a file: its audio stream and the loudest point of that sound.
-async function inspectSound(file) {
+// What ffmpeg finds in a file: its video and audio streams and the loudest point of the sound.
+async function inspect(file) {
   const { log } = await ffmpeg(['-i', file, '-vn', '-af', 'volumedetect', '-f', 'null', '-']);
+  const picture = log.match(/Stream #.*?Video: [^\n]*/)?.[0].trim() ?? '';
   const stream = log.match(/Stream #.*?Audio: [^\n]*/)?.[0].trim() ?? '';
   const peak = Number(log.match(/max_volume: (-?[\d.]+) dB/)?.[1] ?? -Infinity);
-  return { stream, peak, audible: peak > -60 };
+  return { picture, stream, peak, audible: peak > -60 };
 }
 
-// Facebook and some other sites can serve the sound as a separate file, so fetch that when
-// the video is silent. The sound is always rewritten as plain AAC, which phones can play.
-async function ensureSound(url, dir, video) {
+// Turns a download into the kind of MP4 WhatsApp handles: H.264 picture, plain AAC sound and
+// the index at the front. Facebook and some other sites can serve the sound as a separate
+// file, so that is fetched when the video is silent.
+async function prepareVideo(url, dir, video) {
   let source = video;
-  let sound = await inspectSound(video);
+  let sound = await inspect(video);
+  const { picture } = sound;
+  console.log('🎞️ Video picture:', picture || 'no video stream');
   console.log('🎚️ Video sound:', sound.stream || 'no audio stream', '| peak dB:', sound.peak);
   if (!sound.audible) {
     try {
@@ -61,7 +65,7 @@ async function ensureSound(url, dir, video) {
       const name = fs.readdirSync(dir).find(name => name.startsWith('sound.') && path.join(dir, name) !== video);
       if (name) {
         source = path.join(dir, name);
-        sound = await inspectSound(source);
+        sound = await inspect(source);
         console.log('🎚️ Separate sound:', sound.stream || 'no audio stream', '| peak dB:', sound.peak);
       }
     } catch {
@@ -70,9 +74,14 @@ async function ensureSound(url, dir, video) {
     if (!sound.audible) return { file: video, muted: true };
   }
   const joined = path.join(dir, 'joined.mp4');
+  // Keep the picture as it is when phones can already play it; re-encoding is slow.
+  const videoArgs = /Video: h264\b.*\byuv420p\b/.test(picture)
+    ? ['-c:v', 'copy']
+    : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p',
+      '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-threads', '2'];
   const { ok } = await ffmpeg(['-y', '-i', video, '-i', source, '-map', '0:v:0', '-map', '1:a:0',
-    '-c:v', 'copy', '-c:a', 'aac', '-ac', '2', '-ar', '44100', '-b:a', '128k', joined]);
-  if (!ok) console.log('⚠️ Could not rewrite the sound of a video');
+    ...videoArgs, '-c:a', 'aac', '-ac', '2', '-ar', '44100', '-b:a', '128k', '-movflags', '+faststart', joined]);
+  if (!ok) console.log('⚠️ Could not prepare a video for WhatsApp');
   return { file: ok ? joined : video, muted: false };
 }
 
@@ -112,7 +121,7 @@ async function downloadVideo(input) {
     if (!files.length) throw new Error('Video file එක ලැබුණේ නැහැ. Link එක private/unsupported වෙන්න පුළුවන්.');
     let file = path.join(dir, files[0]);
     let muted = false;
-    if (!/\.(jpe?g|png|webp|gif|heic)$/i.test(file)) ({ file, muted } = await ensureSound(url, dir, file));
+    if (!/\.(jpe?g|png|webp|gif|heic)$/i.test(file)) ({ file, muted } = await prepareVideo(url, dir, file));
     const stat = fs.statSync(file);
     if (!stat.isFile() || stat.size > MAX_BYTES) throw new Error('Video එක 45MB සීමාව ඉක්මවලා.');
     return { file, dir, muted, title: info.title || 'SUDDA BOT video' };
