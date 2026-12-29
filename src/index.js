@@ -119,7 +119,7 @@ async function startBot(){
      let result;
      try{
       result=await downloadVideo(args);
-      await sock.sendMessage(jid,{video:{url:result.file},caption:'🎬 '+result.title+'\nDownloaded by SUDDA BOT',mimetype:'video/mp4'});
+      await sock.sendMessage(jid,{video:{url:result.file},caption:'🎬 '+result.title+'\nDownloaded by SUDDA BOT'+(result.muted?'\n🔇 මේ link එකෙන් sound එකක් හොයාගන්න බැරි වුණා.':''),mimetype:'video/mp4'});
      }finally{if(result) cleanupDownload(result.dir);}
      continue;
     }
