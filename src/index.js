@@ -96,15 +96,17 @@ async function startBot(){
    const jid=msg.key.remoteJid;
    if(!jid || jid==='status@broadcast' || jid.endsWith('@broadcast')) continue;
    const sender=(msg.key.participant||jid).split('@')[0].replace(/\D/g,'');
-   console.log('📨 Message received from:', jid, 'message types:', Object.keys(msg.message));
+   console.log('📨 Message received, types:', Object.keys(msg.message));
 
    const isOwner=!!ownerNumber&&sender===ownerNumber; const c=msg.message;
    try{await checkAntiLink(sock,msg,jid,(msg.key.participant||jid));}catch(error){console.error('Anti-link check failed:',error.message);}
    const input=extractMessageInput(c);
    if(!input) { console.log('⚠️ Message received but no text/caption could be extracted'); continue; }
-   console.log('🧾 Extracted incoming text:', input.slice(0,120));
    const command=input.split(/\s+/)[0].toLowerCase();
    const args=input.slice(command.length).trim();
+   // Log command names only: never chat text, command arguments or who sent it.
+   const isCommand=/^menu(_[a-z]+)?$/.test(command)||(command.startsWith(prefix)&&/^[a-z][a-z0-9]*$/.test(command.slice(prefix.length)));
+   if(isCommand) console.log('🧾 Command:', command);
    try{
     if(await handleMenuInput(sock,jid,input,isOwner)) continue;
     if(await handleAdminCommand(sock,msg,jid,command,args,isOwner)) continue;
