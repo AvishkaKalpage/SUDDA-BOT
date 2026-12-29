@@ -1,7 +1,7 @@
 const menus = {
   home: {
     title: '🏠 SUDDA BOT | MAIN MENU',
-    body: 'පහළින් button එකක් තෝරන්න 👇\nButton නොපෙනේ නම් අංකයක් reply කරන්න.'
+    body: 'පහළින් button එකක් තෝරන්න 👇'
   },
   more: {
     title: '📚 MORE FEATURES',
@@ -33,39 +33,25 @@ const pages = {
 };
 
 const sessions = new Map();
-const { proto, generateWAMessageFromContent } = require('@whiskeysockets/baileys');
 
 async function sendMenu(sock, jid, title, body, buttons) {
   const fallbackChoices = buttons.map(([label, id], index) => id === 'menu_home' ? '0️⃣ Home' : (index + 1) + '️⃣ ' + label).join('\n');
   const text = '*' + title + '*\n\n' + body + '\n\n' + fallbackChoices + '\n\nButton නොපෙනේ නම් අංකයක් reply කරන්න.';
-  if (typeof sock.relayMessage === 'function' && sock.user?.id) {
+  if (sock.user?.id) {
     try {
-      const nativeButtons = [{
-        name: 'single_select',
-        buttonParamsJson: JSON.stringify({
-          title: 'Open menu',
+      // Use sendMessage, not relayMessage: only sendMessage adds the <biz> node
+      // WhatsApp needs, and without it the menu never shows up.
+      await sock.sendMessage(jid, {
+        list: {
+          body: text,
+          footer: 'SUDDA BOT',
+          buttonText: 'Open menu',
           sections: [{
             title: title.replace(/[\\*_]/g, '').slice(0, 24),
             rows: buttons.map(([label, id]) => ({ title: label, id }))
           }]
-        })
-      }];
-      const content = {
-        viewOnceMessage: {
-          message: {
-            messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },
-            interactiveMessage: proto.Message.InteractiveMessage.create({
-              body: proto.Message.InteractiveMessage.Body.create({ text }),
-              footer: proto.Message.InteractiveMessage.Footer.create({ text: 'SUDDA BOT' }),
-              nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
-                buttons: nativeButtons
-              })
-            })
-          }
         }
-      };
-      const message = generateWAMessageFromContent(jid, content, { userJid: sock.user.id });
-      await sock.relayMessage(jid, message.message, { messageId: message.key.id });
+      });
       return;
     } catch (error) {
       console.error('Interactive menu failed; using text menu:', error.message);

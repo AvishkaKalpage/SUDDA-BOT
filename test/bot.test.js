@@ -31,6 +31,16 @@ test('numbered menu navigates from home into More and back home', async () => {
   assert.match(sent[2].payload.text, /MAIN MENU/);
 });
 
+test('connected socket gets the menu as a list button through sendMessage', async () => {
+  const sent = [];
+  const sock = { user: { id: '94700000000@s.whatsapp.net' }, sendMessage: async (jid, payload) => sent.push(payload) };
+  await sendHome(sock, 'test@s.whatsapp.net');
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].list.buttonText, 'Open menu');
+  assert.deepEqual(sent[0].list.sections[0].rows.map(row => row.id),
+    ['menu_sticker', 'menu_media', 'menu_ai', 'menu_more', 'menu_extras', 'menu_account']);
+});
+
 test('owner-only menu refuses non-owner', async () => {
   const sent = [];
   const sock = { sendMessage: async (jid, payload) => sent.push(payload) };
