@@ -1,7 +1,9 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { execFile } = require('child_process');
 const ytdlp = require('youtube-dl-exec');
+const ffmpegPath = require('ffmpeg-static');
 
 const MAX_BYTES = 45 * 1024 * 1024;
 const ALLOWED_HOSTS = [
@@ -22,6 +24,51 @@ function validateUrl(value) {
   }
   parsed.hostname = hostname;
   return parsed.toString();
+}
+
+function ffmpeg(args) {
+  return new Promise(resolve => {
+    execFile(ffmpegPath, ['-hide_banner', ...args], { timeout: 120000, windowsHide: true },
+      (error, _stdout, stderr) => resolve({ ok: !error, log: String(stderr) }));
+  });
+}
+
+// Facebook and some other sites can hand over a video without its sound, which they serve
+// as a separate stream, so fetch that and join the two. WhatsApp also wants AAC sound.
+async function ensureSound(url, dir, video) {
+  // With no output file ffmpeg exits with an error, but it still lists the streams.
+  const { log } = await ffmpeg(['-i', video]);
+  if (/Stream #.*Audio: aac/.test(log)) return video;
+  let source = video;
+  if (!/Stream #.*Audio:/.test(log)) {
+    try {
+      await ytdlp(url, {
+        noWarnings: true,
+        noPlaylist: true,
+        noPart: true,
+        maxFilesize: '45M',
+        format: 'ba',
+        output: path.join(dir, 'sound.%(ext)s'),
+        socketTimeout: 20
+      }, { timeout: 180000, windowsHide: true });
+    } catch {
+      console.log('🔇 This video has no separate sound to add');
+      return video;
+    }
+    const sound = fs.readdirSync(dir).find(name => name.startsWith('sound.') && path.join(dir, name) !== video);
+    if (!sound) return video;
+    source = path.join(dir, sound);
+  }
+  const joined = path.join(dir, 'joined.mp4');
+  const { ok } = await ffmpeg(['-y', '-i', video, '-i', source, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', joined]);
+  console.log(ok ? '🔊 Fixed the sound of a video' : '⚠️ Could not fix the sound of a video');
+  return ok ? joined : video;
+}
+
+// YouTube often refuses server addresses; say so instead of showing yt-dlp's cookie advice.
+function readable(error) {
+  if (!error.message?.includes('Sign in to confirm')) return error;
+  return new Error('YouTube මේ bot එකේ server එකෙන් download කරන එක block කරනවා. ටිකකින් ආයෙත් try කරන්න, නැත්නම් Facebook / TikTok / Instagram link එකක් එවන්න.', { cause: error });
 }
 
 async function downloadVideo(input) {
@@ -52,7 +99,8 @@ async function downloadVideo(input) {
 
     const files = fs.readdirSync(dir).filter(name => !name.endsWith('.part') && fs.statSync(path.join(dir, name)).isFile());
     if (!files.length) throw new Error('Video file එක ලැබුණේ නැහැ. Link එක private/unsupported වෙන්න පුළුවන්.');
-    const file = path.join(dir, files[0]);
+    let file = path.join(dir, files[0]);
+    if (/\.(mp4|m4v|mov|webm|mkv)$/i.test(file)) file = await ensureSound(url, dir, file);
     const stat = fs.statSync(file);
     if (!stat.isFile() || stat.size > MAX_BYTES) throw new Error('Video එක 45MB සීමාව ඉක්මවලා.');
     return { file, dir, title: info.title || 'SUDDA BOT video' };
@@ -61,7 +109,7 @@ async function downloadVideo(input) {
     if (error.message?.includes('max-filesize') || error.message?.includes('File is larger')) {
       throw new Error('Video එක 45MB සීමාව ඉක්මවලා.');
     }
-    throw error;
+    throw readable(error);
   }
 }
 
@@ -87,6 +135,7 @@ async function downloadAudio(input) {
       extractAudio: true,
       audioFormat: 'mp3',
       audioQuality: '5',
+      ffmpegLocation: ffmpegPath,
       output,
       restrictFilenames: true,
       socketTimeout: 20
@@ -102,7 +151,7 @@ async function downloadAudio(input) {
     if (error.message?.includes('max-filesize') || error.message?.includes('File is larger')) {
       throw new Error('Audio එක 45MB සීමාව ඉක්මවලා.');
     }
-    throw error;
+    throw readable(error);
   }
 }
 
