@@ -52,6 +52,17 @@ Send `menu` or `.menu` to open the interactive list menu. If the WhatsApp client
 
 Run `npm test` to execute the automated tests before deploying.
 
+## 6. When YouTube blocks downloads
+
+YouTube often asks server addresses to "confirm you're not a bot". The bot tries up to three times. If YouTube keeps refusing, you can give it the cookies of a **spare** Google account (easiest on a computer):
+
+1. In a new private/incognito window, sign in to YouTube with the spare account.
+2. In the same tab, open `https://www.youtube.com/robots.txt`.
+3. Export the `youtube.com` cookies in Netscape `cookies.txt` format (for example with "Get cookies.txt LOCALLY" for Chrome or "cookies.txt" for Firefox; the extension must be allowed in private windows), then close the private window.
+4. In Railway, open the service's **Variables**, add `YOUTUBE_COOKIES` and paste the whole file as its value.
+
+The cookies give access to that account, and YouTube may ban an account used this way. Never use your main account, and never put the cookies in GitHub or a chat. Cookies can expire, in which case export them again.
+
 ## Notes and limitations
 
 - Railway pricing and free usage limits can change. Check the current plan before deploying; hosting may not be free.

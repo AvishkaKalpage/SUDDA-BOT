@@ -110,3 +110,40 @@ test('music search explains usage when no query is provided', async () => {
 test('normalizes trailing-dot hostnames before allowlist checking', () => {
   assert.equal(validateUrl('https://youtube.com./watch?v=x'), 'https://youtube.com/watch?v=x');
 });
+
+test('pasted YouTube cookies are rebuilt as a cookie file', () => {
+  const { cookieFileText } = require('../src/downloader');
+  const pasted = [
+    '# Netscape HTTP Cookie File',
+    '.youtube.com TRUE / TRUE 1800000000 SID abc',
+    '#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t0\tHSID\tdef',
+    'a stray line'
+  ].join('\r\n');
+  assert.equal(cookieFileText(pasted), [
+    '# Netscape HTTP Cookie File',
+    '.youtube.com\tTRUE\t/\tTRUE\t1800000000\tSID\tabc',
+    '#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t0\tHSID\tdef',
+    ''
+  ].join('\n'));
+  assert.equal(cookieFileText('not cookies'), '');
+});
+
+test('a YouTube bot check is tried again, other errors are not', async t => {
+  // Log lines written during a test can corrupt the test runner's own output stream.
+  t.mock.method(console, 'log', () => {});
+  const { retryBotCheck } = require('../src/downloader');
+  const seen = [];
+  const result = await retryBotCheck(['first', 'second', 'third'], async option => {
+    seen.push(option);
+    if (option !== 'third') throw new Error('ERROR: Sign in to confirm you’re not a bot.');
+    return 'done';
+  }, 0);
+  assert.equal(result, 'done');
+  assert.deepEqual(seen, ['first', 'second', 'third']);
+  let calls = 0;
+  const failWith = message => async () => { calls++; throw new Error(message); };
+  await assert.rejects(retryBotCheck(['a', 'b'], failWith('Unsupported URL'), 0), /Unsupported/);
+  assert.equal(calls, 1);
+  await assert.rejects(retryBotCheck(['a', 'b'], failWith('not a bot'), 0), /not a bot/);
+  assert.equal(calls, 3);
+});

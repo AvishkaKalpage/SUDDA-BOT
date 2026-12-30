@@ -6,8 +6,9 @@ const ytdlp = require('youtube-dl-exec');
 const ffmpegPath = require('ffmpeg-static');
 
 const MAX_BYTES = 45 * 1024 * 1024;
+const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'];
 const ALLOWED_HOSTS = [
-  'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be',
+  ...YOUTUBE_HOSTS,
   'instagram.com', 'www.instagram.com',
   'facebook.com', 'www.facebook.com', 'fb.watch',
   'tiktok.com', 'www.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com'
@@ -42,10 +43,83 @@ async function inspect(file) {
   return { picture, stream, peak, audible: peak > -60 };
 }
 
+// YouTube's bot check on server addresses comes and goes, so a refused look-up is worth
+// repeating. The last try also asks as more of YouTube's player apps.
+const YOUTUBE_TRIES = [
+  {},
+  {},
+  { extractorArgs: 'youtube:player_client=default,tv,tv_downgraded,ios_producer' }
+];
+
+async function retryBotCheck(tries, run, delayMs = 2000) {
+  for (let i = 0; ; i++) {
+    try {
+      return await run(tries[i]);
+    } catch (error) {
+      if (i + 1 >= tries.length || !/not a bot/i.test(error.message)) throw error;
+      console.log(`🔁 YouTube bot check, trying again (${i + 2}/${tries.length})`);
+      await new Promise(resolve => setTimeout(resolve, (i + 1) * delayMs));
+    }
+  }
+}
+
+// Turns the pasted text of a cookies.txt export into a file yt-dlp can read. Web forms can
+// turn its tabs into spaces, and any other stray line is dropped so it never reaches the logs.
+function cookieFileText(value) {
+  const lines = String(value || '').split(/\r?\n/)
+    .map(line => line.includes('\t') ? line.split('\t') : line.trim().split(/ +/))
+    .filter(fields => fields.length === 7 && /^\d*(\.\d+)?$/.test(fields[4]))
+    .map(fields => fields.join('\t'));
+  return lines.length ? '# Netscape HTTP Cookie File\n' + lines.join('\n') + '\n' : '';
+}
+
+// Extra yt-dlp options for YouTube: Node.js to run YouTube's player scripts, and the owner's
+// cookies when the YOUTUBE_COOKIES variable is set.
+function youtubeOptions(dir) {
+  const options = { jsRuntimes: 'node:' + process.execPath };
+  if (!process.env.YOUTUBE_COOKIES) return options;
+  const text = cookieFileText(process.env.YOUTUBE_COOKIES);
+  if (!text) {
+    console.log('⚠️ YOUTUBE_COOKIES is set but has no cookie lines');
+    return options;
+  }
+  options.cookies = path.join(dir, 'cookies.txt');
+  fs.writeFileSync(options.cookies, text, { mode: 0o600 });
+  console.log('🍪 Using YOUTUBE_COOKIES');
+  return options;
+}
+
+// Reads a video's details and returns the options the download steps should use. For YouTube
+// the details are saved and reused, so that each video is looked up only once.
+async function lookUp(url, dir) {
+  const youtube = YOUTUBE_HOSTS.includes(new URL(url).hostname);
+  // A folder of their own, so these files are never mistaken for the download.
+  const workDir = path.join(dir, 'youtube');
+  if (youtube) fs.mkdirSync(workDir);
+  const base = youtube ? youtubeOptions(workDir) : {};
+  const { info, options } = await retryBotCheck(youtube ? YOUTUBE_TRIES : [{}], async extra => {
+    const options = { ...base, ...extra };
+    const info = await ytdlp(url, {
+      ...options,
+      dumpSingleJson: true,
+      noWarnings: true,
+      noPlaylist: true,
+      skipDownload: true,
+      socketTimeout: 20
+    }, { timeout: 60000, windowsHide: true });
+    return { info, options };
+  });
+  if (youtube) {
+    options.loadInfoJson = path.join(workDir, 'info.json');
+    fs.writeFileSync(options.loadInfoJson, JSON.stringify(info));
+  }
+  return { info, options };
+}
+
 // Turns a download into the kind of MP4 WhatsApp handles: H.264 picture, plain AAC sound and
 // the index at the front. Facebook and some other sites can serve the sound as a separate
 // file, so that is fetched when the video is silent.
-async function prepareVideo(url, dir, video) {
+async function prepareVideo(url, dir, video, options) {
   let source = video;
   let sound = await inspect(video);
   const { picture } = sound;
@@ -54,6 +128,7 @@ async function prepareVideo(url, dir, video) {
   if (!sound.audible) {
     try {
       await ytdlp(url, {
+        ...options,
         noWarnings: true,
         noPlaylist: true,
         noPart: true,
@@ -96,16 +171,10 @@ async function downloadVideo(input) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sudda-dl-'));
   const output = path.join(dir, '%(title).80B-%(id)s.%(ext)s');
   try {
-    const info = await ytdlp(url, {
-      dumpSingleJson: true,
-      noWarnings: true,
-      noPlaylist: true,
-      skipDownload: true,
-      socketTimeout: 20
-    }, { timeout: 60000, windowsHide: true });
-
+    const { info, options } = await lookUp(url, dir);
     if (info.duration && info.duration > 600) throw new Error('විනාඩි 10ට වැඩි videos download කරන්න බැහැ.');
     await ytdlp(url, {
+      ...options,
       noWarnings: true,
       noPlaylist: true,
       noPart: true,
@@ -121,7 +190,7 @@ async function downloadVideo(input) {
     if (!files.length) throw new Error('Video file එක ලැබුණේ නැහැ. Link එක private/unsupported වෙන්න පුළුවන්.');
     let file = path.join(dir, files[0]);
     let muted = false;
-    if (!/\.(jpe?g|png|webp|gif|heic)$/i.test(file)) ({ file, muted } = await prepareVideo(url, dir, file));
+    if (!/\.(jpe?g|png|webp|gif|heic)$/i.test(file)) ({ file, muted } = await prepareVideo(url, dir, file, options));
     const stat = fs.statSync(file);
     if (!stat.isFile() || stat.size > MAX_BYTES) throw new Error('Video එක 45MB සීමාව ඉක්මවලා.');
     return { file, dir, muted, title: info.title || 'SUDDA BOT video' };
@@ -139,15 +208,10 @@ async function downloadAudio(input) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sudda-audio-dl-'));
   const output = path.join(dir, '%(title).80B-%(id)s.%(ext)s');
   try {
-    const info = await ytdlp(url, {
-      dumpSingleJson: true,
-      noWarnings: true,
-      noPlaylist: true,
-      skipDownload: true,
-      socketTimeout: 20
-    }, { timeout: 60000, windowsHide: true });
+    const { info, options } = await lookUp(url, dir);
     if (info.duration && info.duration > 600) throw new Error('විනාඩි 10ට වැඩි audio download කරන්න බැහැ.');
     await ytdlp(url, {
+      ...options,
       noWarnings: true,
       noPlaylist: true,
       noPart: true,
@@ -199,4 +263,4 @@ function cleanupDownload(dir) {
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 }
 
-module.exports = { downloadVideo, downloadAudio, searchMusic, cleanupDownload, validateUrl };
+module.exports = { downloadVideo, downloadAudio, searchMusic, cleanupDownload, validateUrl, retryBotCheck, cookieFileText };
