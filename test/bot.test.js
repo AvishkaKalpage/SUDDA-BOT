@@ -126,6 +126,14 @@ test('pasted YouTube cookies are rebuilt as a cookie file', () => {
     ''
   ].join('\n'));
   assert.equal(cookieFileText('not cookies'), '');
+  // A phone or a web form may join everything into one line.
+  assert.equal(cookieFileText(pasted.replace(/\s+/g, ' ')), cookieFileText(pasted));
+  assert.equal(cookieFileText('.youtube.com TRUE / TRUE 0 EMPTY .youtube.com TRUE / TRUE 0 SID abc'), [
+    '# Netscape HTTP Cookie File',
+    '.youtube.com\tTRUE\t/\tTRUE\t0\tEMPTY\t',
+    '.youtube.com\tTRUE\t/\tTRUE\t0\tSID\tabc',
+    ''
+  ].join('\n'));
 });
 
 test('a YouTube bot check is tried again, other errors are not', async t => {

@@ -54,7 +54,11 @@ Run `npm test` to execute the automated tests before deploying.
 
 ## 6. When YouTube blocks downloads
 
-YouTube often asks server addresses to "confirm you're not a bot". The bot tries up to three times. If YouTube keeps refusing, you can give it the cookies of a **spare** Google account (easiest on a computer):
+YouTube often asks server addresses to "confirm you're not a bot". The bot tries up to three times. If YouTube keeps refusing, you can give it the cookies of a **spare** Google account.
+
+On an Android phone: install Firefox, add [cookies.txt](https://addons.mozilla.org/en-US/android/addon/cookies-txt/) (by Lennon Hill), sign in to YouTube with the spare account, open `https://www.youtube.com/robots.txt`, then use the add-on's **Current Site → Copy** and continue at step 4. Do not sign out; delete Firefox's browsing data afterwards.
+
+On a computer:
 
 1. In a new private/incognito window, sign in to YouTube with the spare account.
 2. In the same tab, open `https://www.youtube.com/robots.txt`.

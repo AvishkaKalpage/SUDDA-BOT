@@ -63,13 +63,22 @@ async function retryBotCheck(tries, run, delayMs = 2000) {
   }
 }
 
-// Turns the pasted text of a cookies.txt export into a file yt-dlp can read. Web forms can
-// turn its tabs into spaces, and any other stray line is dropped so it never reaches the logs.
+// Turns the pasted text of a cookies.txt export into a file yt-dlp can read. A phone or a web
+// form can turn its tabs and line breaks into spaces, so each cookie is found by its shape:
+// domain, TRUE/FALSE, path, TRUE/FALSE, expiry, name, value. Everything else is dropped, so it
+// never reaches the logs.
 function cookieFileText(value) {
-  const lines = String(value || '').split(/\r?\n/)
-    .map(line => line.includes('\t') ? line.split('\t') : line.trim().split(/ +/))
-    .filter(fields => fields.length === 7 && /^\d*(\.\d+)?$/.test(fields[4]))
-    .map(fields => fields.join('\t'));
+  const words = String(value || '').trim().split(/\s+/);
+  const flag = word => word === 'TRUE' || word === 'FALSE';
+  const startsCookie = i => /^(#HttpOnly_)?\.?[\w-]+(\.[\w-]+)+$/.test(words[i]) && flag(words[i + 1]);
+  const lines = [];
+  for (let i = 0; i + 5 < words.length; i++) {
+    if (!startsCookie(i) || !words[i + 2].startsWith('/') || !flag(words[i + 3]) || !/^\d+(\.\d+)?$/.test(words[i + 4])) continue;
+    // A cookie's value can be empty; then the next word already belongs to another cookie.
+    const hasValue = i + 6 < words.length && !startsCookie(i + 6);
+    lines.push([...words.slice(i, i + 6), hasValue ? words[i + 6] : ''].join('\t'));
+    i += hasValue ? 6 : 5;
+  }
   return lines.length ? '# Netscape HTTP Cookie File\n' + lines.join('\n') + '\n' : '';
 }
 
