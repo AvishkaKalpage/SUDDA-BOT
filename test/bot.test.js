@@ -341,3 +341,46 @@ test('new members are welcomed only after .welcome on', async () => {
   assert.match(sent.at(-1).text, /@123456789!/);
   assert.deepEqual(sent.at(-1).mentions, ['123456789@lid']);
 });
+
+test('.ai finds the photo or voice message it is asked about', () => {
+  const { findAttachment } = require('../src/attachment');
+  const key = { remoteJid: 'chat@g.us', participant: '1@lid' };
+  const reply = quotedMessage => ({ key, message: { extendedTextMessage: { text: '.ai', contextInfo: { stanzaId: 'A1', participant: '2@lid', quotedMessage } } } });
+
+  const own = findAttachment({ key, message: { ephemeralMessage: { message: { imageMessage: { caption: '.ai what' } } } } });
+  assert.equal(own.kind, 'photo');
+  assert.equal(own.once, false);
+  assert.ok(own.source.message.imageMessage);
+  const voice = findAttachment(reply({ audioMessage: {} }));
+  assert.equal(voice.kind, 'voice');
+  assert.deepEqual(voice.source.key, { remoteJid: 'chat@g.us', id: 'A1', participant: '2@lid' });
+  assert.equal(findAttachment(reply({ documentWithCaptionMessage: { message: { documentMessage: { mimetype: 'image/png' } } } })).kind, 'photo');
+  assert.equal(findAttachment(reply({ documentMessage: { mimetype: 'application/pdf' } })), null);
+  assert.equal(findAttachment(reply({ conversation: 'hi' })), null);
+  assert.equal(findAttachment({ key, message: { conversation: '.ai hi' } }), null);
+  assert.equal(findAttachment(reply({ viewOnceMessageV2: { message: { imageMessage: {} } } })).once, true);
+  assert.equal(findAttachment(reply({ audioMessage: { viewOnce: true } })).once, true);
+});
+
+test('.ai sends a photo with the question and keeps only the latest one', async t => {
+  const { askAI } = require('../src/ai');
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push(JSON.parse(options.body));
+    return Response.json({ candidates: [{ content: { parts: [{ text: 'answer' }] } }] });
+  });
+  process.env.GEMINI_API_KEY = 'test-key';
+  t.after(() => delete process.env.GEMINI_API_KEY);
+  const media = data => requests.at(-1).contents.flatMap(turn => turn.parts).filter(part => part.inline_data).map(part => part.inline_data.data).join() === data;
+
+  await askAI('', 'media-chat', { kind: 'photo', mimeType: 'image/jpeg', data: 'one' });
+  assert.deepEqual(requests[0].contents[0].parts[0], { inline_data: { mime_type: 'image/jpeg', data: 'one' } });
+  assert.match(requests[0].contents[0].parts[1].text, /photo/);
+  await askAI('what colour?', 'media-chat');
+  assert.ok(media('one'));
+  await askAI('and this?', 'media-chat', { kind: 'voice', mimeType: 'audio/mp3', data: 'two' });
+  assert.ok(media('two'));
+  await askAI('more', 'media-chat', { kind: 'photo', mimeType: 'image/jpeg', data: 'x'.repeat(4 * 1024 * 1024) });
+  await askAI('and?', 'media-chat');
+  assert.ok(media(''));
+});

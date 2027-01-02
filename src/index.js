@@ -14,6 +14,7 @@ const {tts,transcribe,toAudio,asVoiceNote}=require('./audio');
 const {offerSong,songChoice,sendSong}=require('./song');
 const {rememberStatuses,sendLatestStory}=require('./story');
 const {box,clean,fancy,videoCaption}=require('./style');
+const {findAttachment,loadAttachment}=require('./attachment');
 
 let reconnectTimer = null;
 let starting = false;
@@ -145,8 +146,12 @@ async function startBot(){
     if(command===prefix+'sticker'){await makeSticker(sock,msg,jid);continue;}
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ai'){
-     await sock.sendMessage(jid,{text:'🤖 '+fancy('SUDDA AI')+' හිතනවා... 💭'});
-     await sock.sendMessage(jid,{text:await askAI(args,jid)}); continue;
+     const found=findAttachment(msg);
+     if(found?.once){await sock.sendMessage(jid,{text:'🔒 View once photo / voice මම බලන්නේ නැහැ.'});continue;}
+     if(found) await sock.sendMessage(jid,{text:found.kind==='photo'?'🖼️ Photo එක බලනවා... 👀':'🎧 Voice එක අහනවා... 👂'});
+     else if(args) await sock.sendMessage(jid,{text:'🤖 '+fancy('SUDDA AI')+' හිතනවා... 💭'});
+     const media=found&&await loadAttachment(sock,found);
+     await sock.sendMessage(jid,{text:await askAI(args,jid,media)}); continue;
     }
     if(command===prefix+'imagine'){
      await sock.sendMessage(jid,{text:'🎨 ඔයාගේ image එක අඳිනවා... ✨'});

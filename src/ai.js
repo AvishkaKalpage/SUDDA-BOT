@@ -7,11 +7,25 @@ const SYSTEM_PROMPT = `You are ${botName}, a helpful assistant inside WhatsApp. 
 // A short memory of each chat, so that follow-up questions make sense. It is lost on restart.
 const MEMORY_TURNS = 5;
 const MEMORY_TIMEOUT = 30 * 60 * 1000;
+const MAX_REMEMBERED_MEDIA = 3 * 1024 * 1024;
 const memory = new Map();
+
+// Asked when a photo or voice message comes without a question.
+const ABOUT = {
+  photo: 'මේ photo එකේ තියෙන දේ විස්තර කරන්න.',
+  voice: 'Reply to this voice message as if it had been typed to you, in the language that is spoken, writing Sinhala in Sinhala script.'
+};
 
 function recall(chatId) {
   const chat = memory.get(chatId);
   return chat && Date.now() - chat.at < MEMORY_TIMEOUT ? chat.turns : [];
+}
+
+// A photo or voice message stays for follow-up questions, unless it is large.
+function remember(chatId, turns, { question, answer, media }) {
+  const turn = { question, answer, media: media?.data.length > MAX_REMEMBERED_MEDIA ? undefined : media };
+  for (const [id, chat] of memory) if (Date.now() - chat.at >= MEMORY_TIMEOUT) memory.delete(id);
+  memory.set(chatId, { at: Date.now(), turns: [...turns, turn].slice(-MEMORY_TURNS) });
 }
 
 function getClient() {
@@ -19,18 +33,23 @@ function getClient() {
   return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 }
 
-async function askGemini(turns, question) {
+const userParts = ({ question, media }) => [
+  ...(media ? [{ inline_data: { mime_type: media.mimeType, data: media.data } }] : []),
+  { text: question }
+];
+
+async function askGemini(turns, asked) {
   return textOf(await generate(textModel(), {
     system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [
       ...turns.flatMap(turn => [
-        { role: 'user', parts: [{ text: turn.question }] },
+        { role: 'user', parts: userParts(turn) },
         { role: 'model', parts: [{ text: turn.answer }] }
       ]),
-      { role: 'user', parts: [{ text: question }] }
+      { role: 'user', parts: userParts(asked) }
     ],
     generationConfig: { maxOutputTokens: 2048 }
-  }));
+  }, asked.media ? 180000 : 60000));
 }
 
 async function askOpenAI(client, turns, question) {
@@ -53,16 +72,19 @@ function forWhatsApp(text) {
     .replace(/\*\*(.+?)\*\*/g, '*$1*');
 }
 
-async function askAI(prompt, chatId) {
+// media: a photo or voice message from loadAttachment, if the question is about one.
+async function askAI(prompt, chatId, media) {
   const gemini = !!geminiKey();
   const client = gemini ? null : getClient();
   if (!gemini && !client) return '⚙️ AI chat එකට Railway Variables වල GEMINI_API_KEY එක (free) add කරන්න ඕන.';
-  const question = prompt.trim().slice(0, 6000);
-  if (!question) return '💡 *භාවිතය:* .ai ඔයාගේ ප්‍රශ්නය';
-  const turns = recall(chatId);
-  const answer = gemini ? await askGemini(turns, question) : await askOpenAI(client, turns, question);
+  if (media && !gemini) return '⚙️ Photo / voice තේරුම් ගන්න Railway Variables වල GEMINI_API_KEY එක (free) add කරන්න ඕන.';
+  const question = prompt.trim().slice(0, 6000) || (media && ABOUT[media.kind]);
+  if (!question) return '💡 *භාවිතය:* .ai ඔයාගේ ප්‍රශ්නය\n📷 Photo / voice එකකට reply කරලා .ai යවන්නත් පුළුවන්.';
+  // Only one photo or voice message is sent along: a new one replaces the one remembered.
+  const turns = media ? recall(chatId).map(turn => ({ question: turn.question, answer: turn.answer })) : recall(chatId);
+  const answer = gemini ? await askGemini(turns, { question, media }) : await askOpenAI(client, turns, question);
   if (!answer) return '⚠️ ඒකට answer එකක් දෙන්න බැරි වුණා. වෙන විදියකට අහලා බලන්න.';
-  memory.set(chatId, { at: Date.now(), turns: [...turns, { question, answer }].slice(-MEMORY_TURNS) });
+  remember(chatId, turns, { question, answer, media });
   return forWhatsApp(answer);
 }
 

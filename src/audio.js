@@ -34,6 +34,20 @@ function runFfmpeg(args) {
   });
 }
 
+// Speech as the AI services like it: small mono MP3, 30 minutes at most.
+async function withSpeechFile(buffer, use) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sudda-speech-'));
+  const file = path.join(dir, 'speech.mp3');
+  try {
+    const raw = path.join(dir, 'source.bin');
+    await fs.writeFile(raw, buffer);
+    await runFfmpeg(['-y', '-i', raw, '-vn', '-ac', '1', '-ar', '16000', '-codec:a', 'libmp3lame', '-b:a', '32k', '-t', '1800', file]);
+    return await use(file);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
 // Gemini returns a WAV file or bare samples; WhatsApp gets an MP3 either way.
 async function speechToMp3({ data, mimeType }) {
   const bytes = Buffer.from(data, 'base64');
@@ -101,13 +115,7 @@ async function transcribe(sock, msg) {
   if (!Buffer.isBuffer(buffer) || !buffer.length || buffer.length > MAX_AUDIO_BYTES) {
     throw new Error('Audio file එක හිස් හෝ 20MB සීමාව ඉක්මවලා.');
   }
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sudda-transcribe-'));
-  const file = path.join(dir, 'input.mp3');
-  try {
-    const raw = path.join(dir, 'source.bin');
-    await fs.writeFile(raw, buffer);
-    // Small mono sound is enough for speech and keeps the upload short; 30 minutes at most.
-    await runFfmpeg(['-y', '-i', raw, '-vn', '-ac', '1', '-ar', '16000', '-codec:a', 'libmp3lame', '-b:a', '32k', '-t', '1800', file]);
+  return withSpeechFile(buffer, async file => {
     if (geminiKey()) {
       const text = textOf(await generate(textModel(), {
         contents: [{ role: 'user', parts: [
@@ -123,9 +131,7 @@ async function transcribe(sock, msg) {
       model: process.env.OPENAI_TRANSCRIBE_MODEL || 'whisper-1'
     });
     return result.text?.trim() || 'කථාව හඳුනාගන්න බැරි වුණා.';
-  } finally {
-    await fs.rm(dir, { recursive: true, force: true });
-  }
+  });
 }
 
 async function toAudio(sock, msg) {
@@ -165,4 +171,4 @@ async function asVoiceNote(mp3) {
   }
 }
 
-module.exports = { tts, transcribe, toAudio, asVoiceNote };
+module.exports = { tts, transcribe, toAudio, asVoiceNote, withSpeechFile };

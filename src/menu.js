@@ -50,6 +50,8 @@ const categories = [
     lines: () => [
       '💬 *.ai* ප්‍රශ්නය',
       '┗ AI chat (කලින් ඇහුවා මතක තියාගන්නවා)',
+      '📷 *.ai* + photo / voice',
+      '┗ photo එකක caption එකට දාන්න, නැත්නම් photo / voice එකකට reply කරන්න',
       '🪄 *.imagine* විස්තරය',
       '┗ AI image එකක් (විනාඩියකට එකයි)',
       '🎙️ *.tts* text',

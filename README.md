@@ -6,7 +6,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 
 - `.menu`: a WhatsApp list menu that groups every command into seven categories (Download & Music, Sticker, AI & Voice, Tools, Group, Auto Reply, Premium & Owner), with a numbered-text fallback.
 - Image/video sticker maker and sticker-to-PNG conversion.
-- AI chat: `.ai your question` (Google Gemini, with a short memory of the chat for follow-up questions).
+- AI chat: `.ai your question` (Google Gemini, with a short memory of the chat for follow-up questions). It also understands photos (put `.ai` in the caption, or reply to the photo) and voice messages (reply with `.ai`).
 - AI images: `.imagine prompt` uses the free Pollinations service (one picture every 45 seconds, with its small logo), or OpenAI when `OPENAI_API_KEY` is set.
 - Sinhala text-to-speech: `.tts Sinhala text`.
 - Voice/audio transcription: reply to an audio message with `.transcribe`.
