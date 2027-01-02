@@ -27,7 +27,7 @@ test('main menu lists every category and a number opens one', async () => {
   const sock = textSock(sent);
   const jid = 'numbers@s.whatsapp.net';
   await sendHome(sock, jid);
-  for (const command of ['.mp4', '.mp3', '.story', '.music', '.toaudio', '.tovoice', '.sticker', '.toimg', '.ai', '.imagine',
+  for (const command of ['.mp4', '.mp3', '.story', '.song', '.music', '.toaudio', '.tovoice', '.sticker', '.toimg', '.ai', '.imagine',
     '.tts', '.transcribe', '.weather', '.calc', '.qr', '.ping', '.about', '.welcome', '.antilink', '.kick', '.promote',
     '.demote', '.setreply', '.autoreply', '.premium', '.owner']) {
     assert.ok(sent[0].text.includes(command), command);
@@ -263,4 +263,49 @@ test('.imagine draws for free, from an English prompt, waiting when asked to', a
   assert.equal(urls.length, 3);
   assert.match(urls[1], /^https:\/\/image\.pollinations\.ai\/prompt\/a%20sunset%20over%20the%20sea\?/);
   await assert.rejects(imagine('  '), /\.imagine/);
+});
+
+test('.song picks the first result that can be downloaded', () => {
+  const { pickSong } = require('../src/downloader');
+  const entries = [{ id: 'live', duration: 200, live_status: 'is_live' }, { id: 'mix', duration: 3600 }, { id: 'unknown' }, { id: 'song', duration: 215 }];
+  assert.equal(pickSong(entries).id, 'song');
+  assert.equal(pickSong([{ id: 'mix', duration: 3600 }]), null);
+});
+
+test('.song offers MP3 and MP4 buttons and sends the chosen one', async t => {
+  const downloader = require('../src/downloader');
+  const { offerSong, songChoice, sendSong } = require('../src/song');
+  t.mock.method(downloader, 'findSong', async () => ({ id: 'dQw4w9WgXcQ', title: 'A / song', duration: 215, channel: 'Singer' }));
+  const asked = [];
+  const cleaned = [];
+  t.mock.method(downloader, 'downloadAudio', async url => { asked.push(url); return { file: '/tmp/a.mp3', dir: '/tmp/a', title: 'A / song' }; });
+  t.mock.method(downloader, 'cleanupDownload', dir => cleaned.push(dir));
+  const sent = [];
+  const sock = { user: { id: '1@s.whatsapp.net' }, sendMessage: async (jid, payload) => sent.push(payload) };
+  const jid = 'song@s.whatsapp.net';
+
+  assert.equal(songChoice(jid, '1'), null);
+  await offerSong(sock, jid, 'a song');
+  const offer = sent.at(-1).replyButtons;
+  assert.match(offer.body, /A \/ song[\s\S]*Singer[\s\S]*3:35/);
+  assert.deepEqual(offer.buttons.map(button => button.id), ['song:mp3:dQw4w9WgXcQ', 'song:mp4:dQw4w9WgXcQ']);
+  assert.deepEqual(songChoice(jid, 'song:mp4:dQw4w9WgXcQ'), { format: 'mp4', id: 'dQw4w9WgXcQ' });
+  assert.deepEqual(songChoice(jid, '2'), { format: 'mp4', id: 'dQw4w9WgXcQ' });
+
+  await sendSong(sock, jid, songChoice(jid, '1'));
+  assert.deepEqual(asked, ['https://www.youtube.com/watch?v=dQw4w9WgXcQ']);
+  assert.equal(sent.at(-1).fileName, 'A   song.mp3');
+  assert.deepEqual(cleaned, ['/tmp/a']);
+
+  // A menu opened later takes the numbers over.
+  await new Promise(resolve => setTimeout(resolve, 5));
+  await sendHome(sock, jid);
+  assert.equal(songChoice(jid, '1'), null);
+});
+
+test('.song says how to use it when no name is given', async () => {
+  const { offerSong } = require('../src/song');
+  const sent = [];
+  await offerSong({ sendMessage: async (jid, payload) => sent.push(payload) }, 'x@s.whatsapp.net', ' ');
+  assert.match(sent[0].text, /\.song/);
 });

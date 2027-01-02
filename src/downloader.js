@@ -288,8 +288,24 @@ async function searchMusic(query) {
   }).join('\n\n') + '\n\n⚠️ Download කරන්න අයිතිය/අවසර ඇති content පමණක් භාවිතා කරන්න.';
 }
 
+// The first search result that can be downloaded: not live and at most 10 minutes long.
+function pickSong(entries) {
+  return (entries || []).find(entry => entry.id && entry.live_status !== 'is_live' && entry.duration > 0 && entry.duration <= 600) || null;
+}
+
+async function findSong(query) {
+  const result = await ytdlp('ytsearch5:' + query, {
+    dumpSingleJson: true,
+    flatPlaylist: true,
+    noWarnings: true,
+    skipDownload: true,
+    socketTimeout: 20
+  }, { timeout: 60000, windowsHide: true }).catch(error => { throw readable(error); });
+  return pickSong(result.entries);
+}
+
 function cleanupDownload(dir) {
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 }
 
-module.exports = { downloadVideo, downloadAudio, searchMusic, cleanupDownload, validateUrl, retryBotCheck, cookieFileText };
+module.exports = { downloadVideo, downloadAudio, searchMusic, findSong, pickSong, cleanupDownload, validateUrl, retryBotCheck, cookieFileText };

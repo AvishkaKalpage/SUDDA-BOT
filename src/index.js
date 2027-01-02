@@ -11,6 +11,7 @@ const {handleAutoCommand,checkAutoReply}=require('./autoreply');
 const {downloadVideo,downloadAudio,searchMusic,cleanupDownload}=require('./downloader');
 const {handleAdminCommand}=require('./admin');
 const {tts,transcribe,toAudio,asVoiceNote}=require('./audio');
+const {offerSong,songChoice,sendSong}=require('./song');
 const {rememberStatuses,sendLatestStory}=require('./story');
 
 let reconnectTimer = null;
@@ -108,6 +109,8 @@ async function startBot(){
    const isCommand=/^menu(_[a-z]+)?$/.test(command)||(command.startsWith(prefix)&&/^[a-z][a-z0-9]*$/.test(command.slice(prefix.length)));
    if(isCommand) console.log('🧾 Command:', command);
    try{
+    const song=songChoice(jid,input);
+    if(song){console.log('🧾 Command: song',song.format);await sendSong(sock,jid,song);continue;}
     if(await handleMenuInput(sock,jid,input,isOwner)) continue;
     if(await handleAdminCommand(sock,msg,jid,command,args,isOwner)) continue;
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
@@ -123,6 +126,7 @@ async function startBot(){
      }finally{if(result) cleanupDownload(result.dir);}
      continue;
     }
+    if(command===prefix+'song'){await offerSong(sock,jid,args);continue;}
     if(command===prefix+'music'){
      await sock.sendMessage(jid,{text:await searchMusic(args)});
      continue;

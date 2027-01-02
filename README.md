@@ -12,6 +12,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 - Voice/audio transcription: reply to an audio message with `.transcribe`.
 - Audio tools: reply to a video with `.toaudio` (MP3) or `.tovoice` (WhatsApp voice note).
 - Public video downloader: `.mp4 https://...` (`.video`, `.dl` and `.download` do the same). For YouTube it picks the sharpest picture up to 720p that keeps the file under the size limit.
+- Songs by name: `.song song name` finds it on YouTube and offers MP3 or MP4 buttons.
 - Music search: `.music song name` returns public YouTube search links.
 - MP3 extraction: `.mp3 https://...` (only download audio you own or are authorized to use).
 - Story saver: `.story 947XXXXXXXX` saves the latest cached WhatsApp status from that contact; `.story [public story URL]` attempts to download a public video story.

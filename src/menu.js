@@ -18,8 +18,9 @@ const categories = [
   {
     id: 'menu_music',
     title: '🎵 Music & Audio',
-    commands: '.music .toaudio .tovoice',
+    commands: '.song .music .toaudio .tovoice',
     lines: () => [
+      '▫️ *.song* සිංදුවේ නම — MP3 / MP4 තෝරලා download කරන්න',
       '▫️ *.music* සිංදුවේ නම — YouTube links හොයලා දෙනවා',
       '▫️ *.toaudio* — video එකකට reply කරලා MP3 කරන්න',
       '▫️ *.tovoice* — video එකකට reply කරලා voice note කරන්න'
@@ -156,4 +157,6 @@ async function handleMenuInput(sock, jid, input, isOwner) {
   return true;
 }
 
-module.exports = { sendHome, sendCategory, handleMenuInput };
+const menuShownAt = jid => shownAt.get(jid) || 0;
+
+module.exports = { sendHome, sendCategory, handleMenuInput, menuShownAt };
