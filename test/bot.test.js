@@ -185,3 +185,39 @@ test('a YouTube bot check is tried again, other errors are not', async t => {
   await assert.rejects(retryBotCheck(['a', 'b'], failWith('not a bot'), 0), /not a bot/);
   assert.equal(calls, 3);
 });
+
+test('.ai asks Gemini, remembers the chat and explains a used-up free limit', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { askAI } = require('../src/ai');
+  const requests = [];
+  let reply = { status: 200, body: { candidates: [{ content: { parts: [{ text: 'thinking', thought: true }, { text: '## Colombo\nඒක **අගනුවර**.' }] } }] } };
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push({ url, headers: options.headers, body: JSON.parse(options.body) });
+    return new Response(JSON.stringify(reply.body), { status: reply.status });
+  });
+  process.env.GEMINI_API_KEY = ' test-key\n';
+  t.after(() => delete process.env.GEMINI_API_KEY);
+
+  assert.equal(await askAI('Colombo කියන්නේ මොකක්ද?', 'chat-1'), '*Colombo*\nඒක *අගනුවර*.');
+  assert.match(requests[0].url, /models\/gemini-3\.5-flash-lite:generateContent$/);
+  assert.equal(requests[0].headers['x-goog-api-key'], 'test-key');
+  assert.equal(requests[0].body.contents.length, 1);
+
+  await askAI('තව කියන්න', 'chat-1');
+  assert.deepEqual(requests[1].body.contents.map(turn => turn.role), ['user', 'model', 'user']);
+  await askAI('hi', 'chat-2');
+  assert.equal(requests[2].body.contents.length, 1);
+
+  reply = { status: 429, body: {} };
+  await assert.rejects(askAI('hi', 'chat-1'), /limit/);
+  reply = { status: 400, body: { error: { message: 'API key not valid. Please pass a valid API key.' } } };
+  await assert.rejects(askAI('hi', 'chat-1'), /GEMINI_API_KEY/);
+});
+
+test('.ai says which key to add when there is none', async () => {
+  const { askAI } = require('../src/ai');
+  const saved = process.env.OPENAI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  assert.match(await askAI('hi', 'chat-3'), /GEMINI_API_KEY/);
+  if (saved !== undefined) process.env.OPENAI_API_KEY = saved;
+});

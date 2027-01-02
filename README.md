@@ -6,7 +6,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 
 - `.menu`: a WhatsApp list menu that groups every command into eight categories (Download, Music & Audio, Sticker, AI & Voice, Tools, Group, Auto Reply, Premium & Owner), with a numbered-text fallback.
 - Image/video sticker maker and sticker-to-PNG conversion.
-- AI chat: `.ai your question` and AI image generation: `.imagine prompt`.
+- AI chat: `.ai your question` (Google Gemini, with a short memory of the chat for follow-up questions) and AI image generation: `.imagine prompt`.
 - Sinhala text-to-speech: `.tts Sinhala text`.
 - Voice/audio transcription: reply to an audio message with `.transcribe`.
 - Audio tools: reply to a video with `.toaudio` (MP3) or `.tovoice` (WhatsApp voice note).
@@ -27,7 +27,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 2. Clone this repository and run `npm install`.
 3. Copy `.env.example` to `.env`.
 4. Set `OWNER_NUMBER` to the bot owner's WhatsApp number with country code, digits only.
-5. Add `OPENAI_API_KEY` for AI, TTS and transcription commands. API usage may incur charges.
+5. For `.ai` chat, add `GEMINI_API_KEY` (a free key from [Google AI Studio](https://aistudio.google.com/apikey)). For `.imagine`, TTS and transcription, add `OPENAI_API_KEY`; that API usage may incur charges.
 6. Run `npm start` and scan the QR shown in the terminal.
 
 ## Hosting

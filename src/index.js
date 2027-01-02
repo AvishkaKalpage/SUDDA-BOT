@@ -141,7 +141,7 @@ async function startBot(){
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ai'){
      await sock.sendMessage(jid,{text:'🤖 SUDDA AI හිතමින් ඉන්නවා...'});
-     await sock.sendMessage(jid,{text:await askAI(args)}); continue;
+     await sock.sendMessage(jid,{text:await askAI(args,jid)}); continue;
     }
     if(command===prefix+'imagine'){
      await sock.sendMessage(jid,{text:'🎨 Image එක හදමින් ඉන්නවා...'});
