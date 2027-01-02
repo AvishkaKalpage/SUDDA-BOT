@@ -1,8 +1,8 @@
 const OpenAI = require('openai');
 const { botName } = require('./config');
+const { geminiKey, textModel, textOf, generate } = require('./gemini');
 
 const SYSTEM_PROMPT = `You are ${botName}, a helpful assistant inside WhatsApp. Reply in the language of the user's message; when they write Sinhala in English letters, reply in Sinhala script. Keep answers short and clear. Write plain text without headings or tables.`;
-const UNAVAILABLE = 'AI service එකට දැන් සම්බන්ධ වෙන්න බැහැ. ටිකකින් ආයෙත් try කරන්න.';
 
 // A short memory of each chat, so that follow-up questions make sense. It is lost on restart.
 const MEMORY_TURNS = 5;
@@ -19,10 +19,8 @@ function getClient() {
   return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 }
 
-// Google's Gemini API has a free tier, so it answers .ai when GEMINI_API_KEY is set.
-async function askGemini(key, turns, question) {
-  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const body = JSON.stringify({
+async function askGemini(turns, question) {
+  return textOf(await generate(textModel(), {
     system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [
       ...turns.flatMap(turn => [
@@ -32,32 +30,7 @@ async function askGemini(key, turns, question) {
       { role: 'user', parts: [{ text: question }] }
     ],
     generationConfig: { maxOutputTokens: 2048 }
-  });
-  const send = () => fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body,
-    signal: AbortSignal.timeout(60000)
-  }).catch(error => { throw new Error(UNAVAILABLE, { cause: error }); });
-
-  let response = await send();
-  // The model is sometimes overloaded for a moment.
-  if (response.status >= 500) {
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    response = await send();
-  }
-  if (!response.ok) {
-    const detail = await response.text();
-    console.error('Gemini request failed:', response.status, detail.slice(0, 500));
-    if (response.status === 429) throw new Error('AI free limit එක ඉවරයි. විනාඩියකින් ආයෙත් try කරන්න; එතකොටත් බැරි නම් හෙට.');
-    if (response.status === 401 || response.status === 403 || /API key not valid/i.test(detail)) {
-      throw new Error('GEMINI_API_KEY එක වැඩ කරන්නේ නැහැ. Railway Variables වල key එක check කරන්න.');
-    }
-    throw new Error(UNAVAILABLE);
-  }
-  const data = await response.json();
-  const parts = data.candidates?.[0]?.content?.parts || [];
-  return parts.filter(part => !part.thought).map(part => part.text || '').join('').trim();
+  }));
 }
 
 async function askOpenAI(client, turns, question) {
@@ -81,22 +54,60 @@ function forWhatsApp(text) {
 }
 
 async function askAI(prompt, chatId) {
-  const geminiKey = (process.env.GEMINI_API_KEY || '').replace(/["'\s]/g, '');
-  const client = geminiKey ? null : getClient();
-  if (!geminiKey && !client) return '⚙️ AI chat එකට Railway Variables වල GEMINI_API_KEY එක (free) add කරන්න ඕන.';
+  const gemini = !!geminiKey();
+  const client = gemini ? null : getClient();
+  if (!gemini && !client) return '⚙️ AI chat එකට Railway Variables වල GEMINI_API_KEY එක (free) add කරන්න ඕන.';
   const question = prompt.trim().slice(0, 6000);
   if (!question) return 'භාවිතය: .ai ඔයාගේ ප්‍රශ්නය';
   const turns = recall(chatId);
-  const answer = geminiKey ? await askGemini(geminiKey, turns, question) : await askOpenAI(client, turns, question);
+  const answer = gemini ? await askGemini(turns, question) : await askOpenAI(client, turns, question);
   if (!answer) return '⚠️ ඒකට answer එකක් දෙන්න බැරි වුණා. වෙන විදියකට අහලා බලන්න.';
   memory.set(chatId, { at: Date.now(), turns: [...turns, { question, answer }].slice(-MEMORY_TURNS) });
   return forWhatsApp(answer);
 }
 
+// The free image model understands English best, so Sinhala and Singlish requests are rewritten.
+async function englishPrompt(prompt) {
+  if (!geminiKey()) return prompt;
+  try {
+    return textOf(await generate(textModel(), {
+      system_instruction: { parts: [{ text: 'Rewrite the request as a short English prompt for an image generator. It may be in Sinhala, or in Sinhala written with English letters. Reply with the prompt only.' }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }]
+    })) || prompt;
+  } catch {
+    return prompt;
+  }
+}
+
+// Pollinations draws for free without a key: one picture every 45 seconds, with a small logo.
+async function drawFree(prompt) {
+  const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt.slice(0, 800)) +
+    '?width=768&height=768&seed=' + Math.floor(Math.random() * 1e6);
+  const send = () => fetch(url, { signal: AbortSignal.timeout(120000) })
+    .catch(error => { throw new Error('Image service එකට සම්බන්ධ වෙන්න බැහැ. ටිකකින් ආයෙත් try කරන්න.', { cause: error }); });
+
+  let response = await send();
+  // It says how long to wait when it is busy; a short wait is worth one more try.
+  if (response.status === 402 || response.status === 429 || response.status >= 500) {
+    const seconds = Number(response.headers.get('retry-after') || 10);
+    if (seconds <= 60) {
+      await new Promise(resolve => setTimeout(resolve, seconds * 1000));
+      response = await send();
+    }
+  }
+  if (!response.ok || !/^image\//.test(response.headers.get('content-type') || '')) {
+    console.error('Image request failed:', response.status, (await response.text()).slice(0, 300));
+    if (response.status === 402 || response.status === 429) throw new Error('Free image limit එක පිරිලා. විනාඩියකින් විතර ආයෙත් try කරන්න.');
+    throw new Error('Image එක හදන service එක දැන් වැඩ කරන්නේ නැහැ. ටිකකින් ආයෙත් try කරන්න.');
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
+// Draws with OpenAI when the owner has added a key for it, and for free otherwise.
 async function imagine(prompt) {
-  const client = getClient();
-  if (!client) throw new Error('OPENAI_API_KEY is not configured');
   if (!prompt.trim()) throw new Error('භාවිතය: .imagine image description');
+  const client = getClient();
+  if (!client) return drawFree(await englishPrompt(prompt.trim().slice(0, 500)));
   const response = await client.images.generate({
     model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1',
     prompt: prompt.slice(0, 1000),

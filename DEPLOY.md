@@ -17,12 +17,14 @@ Add these under the service's **Variables**:
 - `AUTH_DIR=/app/auth_info`
 - `DATA_DIR=/app/data`
 
-For the `.ai` chat, add a free Gemini key:
+For `.ai`, `.tts` and `.transcribe`, add a free Gemini key (`.imagine` works without any key):
 
 - `GEMINI_API_KEY=your_key` from [Google AI Studio](https://aistudio.google.com/apikey). The free tier has a daily request limit, and Google may use free-tier messages to improve its products. Do not add billing to that project if it should stay free.
 - Optional `GEMINI_MODEL=gemini-3.5-flash-lite`
+- Optional `GEMINI_TTS_MODEL=gemini-3.8-flash-lite-tts,gemini-3.8-flash-tts` (tried in order as daily limits run out)
+- Optional `GEMINI_TTS_VOICE=Kore`
 
-For image generation, Sinhala TTS and transcription, also add:
+To use OpenAI's paid models instead, add (`.ai`, `.tts` and `.transcribe` use them only when there is no Gemini key):
 
 - `OPENAI_API_KEY=your_secret_key`
 - Optional `OPENAI_CHAT_MODEL=gpt-4o-mini`
@@ -77,7 +79,7 @@ The cookies give access to that account, and YouTube may ban an account used thi
 - Railway pricing and free usage limits can change. Check the current plan before deploying; hosting may not be free.
 - The downloader uses yt-dlp and needs outbound internet access. FFmpeg is included for media conversion.
 - Story saving only works for image/video statuses delivered to the bot account. The cache is memory-only and disappears on restart.
-- `.ai` needs a Gemini or OpenAI key. Image generation, TTS and transcription need an OpenAI key and may incur API charges.
+- `.ai`, TTS and transcription need a Gemini or OpenAI key. Without an OpenAI key, images come from the free Pollinations service, which receives the prompt.
 - Premium requests and manual owner grants are supported. Payment processing and automatic premium-only feature restrictions are not implemented.
 - Music search returns YouTube links; in-chat streaming is not included. MP3 extraction and audio conversion are supported.
 - Baileys is an unofficial WhatsApp Web integration. WhatsApp may change compatibility or restrict accounts. Use a separate number and follow WhatsApp's terms.

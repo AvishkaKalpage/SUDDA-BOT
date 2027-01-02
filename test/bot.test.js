@@ -221,3 +221,46 @@ test('.ai says which key to add when there is none', async () => {
   assert.match(await askAI('hi', 'chat-3'), /GEMINI_API_KEY/);
   if (saved !== undefined) process.env.OPENAI_API_KEY = saved;
 });
+
+test('.tts moves to the next free voice model when one is used up', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { tts } = require('../src/audio');
+  const models = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    models.push(url.match(/models\/([^:]+)/)[1]);
+    return new Response('{}', { status: 429 });
+  });
+  process.env.GEMINI_API_KEY = 'test-key';
+  t.after(() => delete process.env.GEMINI_API_KEY);
+  await assert.rejects(tts('ආයුබෝවන්'), /limit/);
+  assert.deepEqual(models, ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts']);
+});
+
+test('.imagine draws for free, from an English prompt, waiting when asked to', async t => {
+  t.mock.method(console, 'error', () => {});
+  const { imagine } = require('../src/ai');
+  const saved = process.env.OPENAI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
+  process.env.GEMINI_API_KEY = 'test-key';
+  t.after(() => {
+    delete process.env.GEMINI_API_KEY;
+    if (saved !== undefined) process.env.OPENAI_API_KEY = saved;
+  });
+  const urls = [];
+  let busy = true;
+  t.mock.method(globalThis, 'fetch', async url => {
+    urls.push(url);
+    if (url.includes('generativelanguage')) {
+      return Response.json({ candidates: [{ content: { parts: [{ text: 'a sunset over the sea' }] } }] });
+    }
+    if (busy) {
+      busy = false;
+      return new Response('{}', { status: 402, headers: { 'retry-after': '0' } });
+    }
+    return new Response('jpeg bytes', { headers: { 'content-type': 'image/jpeg' } });
+  });
+  assert.equal((await imagine('මුහුද උඩ හිරු බැස යනවා')).toString(), 'jpeg bytes');
+  assert.equal(urls.length, 3);
+  assert.match(urls[1], /^https:\/\/image\.pollinations\.ai\/prompt\/a%20sunset%20over%20the%20sea\?/);
+  await assert.rejects(imagine('  '), /\.imagine/);
+});

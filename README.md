@@ -6,7 +6,8 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 
 - `.menu`: a WhatsApp list menu that groups every command into eight categories (Download, Music & Audio, Sticker, AI & Voice, Tools, Group, Auto Reply, Premium & Owner), with a numbered-text fallback.
 - Image/video sticker maker and sticker-to-PNG conversion.
-- AI chat: `.ai your question` (Google Gemini, with a short memory of the chat for follow-up questions) and AI image generation: `.imagine prompt`.
+- AI chat: `.ai your question` (Google Gemini, with a short memory of the chat for follow-up questions).
+- AI images: `.imagine prompt` uses the free Pollinations service (one picture every 45 seconds, with its small logo), or OpenAI when `OPENAI_API_KEY` is set.
 - Sinhala text-to-speech: `.tts Sinhala text`.
 - Voice/audio transcription: reply to an audio message with `.transcribe`.
 - Audio tools: reply to a video with `.toaudio` (MP3) or `.tovoice` (WhatsApp voice note).
@@ -27,7 +28,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 2. Clone this repository and run `npm install`.
 3. Copy `.env.example` to `.env`.
 4. Set `OWNER_NUMBER` to the bot owner's WhatsApp number with country code, digits only.
-5. For `.ai` chat, add `GEMINI_API_KEY` (a free key from [Google AI Studio](https://aistudio.google.com/apikey)). For `.imagine`, TTS and transcription, add `OPENAI_API_KEY`; that API usage may incur charges.
+5. For `.ai` chat, add `GEMINI_API_KEY` (a free key from [Google AI Studio](https://aistudio.google.com/apikey)). The same key serves `.tts` and `.transcribe`, and `.imagine` needs no key. `OPENAI_API_KEY` is optional and its usage may incur charges.
 6. Run `npm start` and scan the QR shown in the terminal.
 
 ## Hosting
@@ -37,7 +38,7 @@ See [DEPLOY.md](DEPLOY.md) for Railway setup. Persist both the WhatsApp auth dir
 ## Important limitations
 
 - Story saving only works for image/video statuses actually delivered to the bot account. The status cache is in memory, lasts up to 24 hours and is lost when the process restarts. It cannot bypass another person's status privacy settings.
-- Sinhala TTS pronunciation/voice quality can vary. TTS and transcription require a configured OpenAI API key and available API credits.
+- Sinhala TTS pronunciation/voice quality can vary. The free Gemini voices have a small daily limit, and the free image service is best-effort.
 - Premium requests and manual owner grants are implemented, but payment collection and automatic premium-only feature restrictions are not.
 - Music search returns YouTube links; in-chat music streaming is not included.
 - Downloaders support public links only, with a 10-minute and 45 MB limit. Private/login-only content is not supported. Only download content you have permission to use.

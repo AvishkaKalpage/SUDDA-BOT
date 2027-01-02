@@ -195,7 +195,7 @@ async function startBot(){
     await checkAutoReply(sock,msg,jid,input);
    }catch(err){
     console.error('Message handler error:',err);
-    const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල OPENAI_API_KEY එක add කරන්න කියන්න.':'⚠️ '+String(err.message||'වැඩේ කරද්දී ගැටලුවක් ආවා.').slice(0,220);
+    const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල GEMINI_API_KEY (free) එක add කරන්න කියන්න.':'⚠️ '+String(err.message||'වැඩේ කරද්දී ගැටලුවක් ආවා.').slice(0,220);
     await sock.sendMessage(jid,{text:message});
    }
   }

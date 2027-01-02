@@ -40,11 +40,11 @@ const categories = [
     commands: '.ai .imagine .tts .transcribe',
     lines: () => [
       '▫️ *.ai* ප්‍රශ්නය — AI chat (කලින් ඇහුවා මතක තියාගන්නවා)',
-      '▫️ *.imagine* විස්තරය — AI image එකක්',
+      '▫️ *.imagine* විස්තරය — AI image එකක් (විනාඩියකට එකයි)',
       '▫️ *.tts* text — text එක voice එකක් කරන්න',
       '▫️ *.transcribe* — voice එකකට reply කරලා text කරන්න',
       '',
-      '⚙️ *.ai* එකට Gemini (free) key එකක්, අනිත් ඒවට OpenAI key එකක් ඕන'
+      '🆓 ඔක්කොම free. Daily limits තියෙනවා; *.tts* වලට ඒක පොඩියි.'
     ]
   },
   {

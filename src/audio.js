@@ -5,6 +5,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const OpenAI = require('openai');
 const ffmpegPath = require('ffmpeg-static');
+const { geminiKey, textModel, textOf, generate } = require('./gemini');
 
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
@@ -33,9 +34,51 @@ function runFfmpeg(args) {
   });
 }
 
+// Gemini returns a WAV file or bare samples; WhatsApp gets an MP3 either way.
+async function speechToMp3({ data, mimeType }) {
+  const bytes = Buffer.from(data, 'base64');
+  const wav = bytes.subarray(0, 4).toString('latin1') === 'RIFF';
+  const rate = /rate=(\d+)/.exec(mimeType || '')?.[1] || '24000';
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sudda-tts-'));
+  const input = path.join(dir, 'speech.in');
+  const output = path.join(dir, 'speech.mp3');
+  try {
+    await fs.writeFile(input, bytes);
+    await runFfmpeg(['-y', ...(wav ? [] : ['-f', 's16le', '-ar', rate, '-ac', '1']), '-i', input, '-codec:a', 'libmp3lame', '-b:a', '96k', output]);
+    return await fs.readFile(output);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
+// Each free voice model has its own small daily limit, so the next takes over when one is used up.
+async function geminiSpeech(text) {
+  const models = (process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts,gemini-3.8-flash-tts').split(',');
+  let failed;
+  for (const model of models) {
+    try {
+      const parts = await generate(model.trim(), {
+        contents: [{ role: 'user', parts: [{ text }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { voice: process.env.GEMINI_TTS_VOICE || 'Kore' } }
+        }
+      }, 120000);
+      const audio = parts.find(part => part.inlineData)?.inlineData;
+      if (!audio) throw new Error('Voice එක හදන්න බැරි වුණා. වෙන text එකක් දාලා බලන්න.');
+      return await speechToMp3(audio);
+    } catch (error) {
+      if (error.status !== 429 && error.status !== 404) throw error;
+      failed = error;
+    }
+  }
+  throw failed;
+}
+
 async function tts(text) {
   if (!text?.trim()) throw new Error('භාවිතය: .tts ඔබට ඇසීමට අවශ්‍ය වාක්‍යය');
   if (text.length > 1200) throw new Error('TTS සඳහා අකුරු 1200කට අඩු text එකක් දෙන්න.');
+  if (geminiKey()) return geminiSpeech(text);
   const response = await client().audio.speech.create({
     model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
     voice: process.env.OPENAI_TTS_VOICE || 'alloy',
@@ -63,7 +106,18 @@ async function transcribe(sock, msg) {
   try {
     const raw = path.join(dir, 'source.bin');
     await fs.writeFile(raw, buffer);
-    await runFfmpeg(['-y', '-i', raw, '-vn', '-codec:a', 'libmp3lame', '-b:a', '96k', file]);
+    // Small mono sound is enough for speech and keeps the upload short; 30 minutes at most.
+    await runFfmpeg(['-y', '-i', raw, '-vn', '-ac', '1', '-ar', '16000', '-codec:a', 'libmp3lame', '-b:a', '32k', '-t', '1800', file]);
+    if (geminiKey()) {
+      const text = textOf(await generate(textModel(), {
+        contents: [{ role: 'user', parts: [
+          { inline_data: { mime_type: 'audio/mp3', data: (await fs.readFile(file)).toString('base64') } },
+          { text: 'Transcribe the speech in this audio exactly, in the language that is spoken, writing Sinhala in Sinhala script. Reply with the transcript only.' }
+        ] }],
+        generationConfig: { maxOutputTokens: 16384 }
+      }, 180000));
+      return text || 'කථාව හඳුනාගන්න බැරි වුණා.';
+    }
     const result = await client().audio.transcriptions.create({
       file: fsSync.createReadStream(file),
       model: process.env.OPENAI_TRANSCRIBE_MODEL || 'whisper-1'
