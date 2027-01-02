@@ -3,27 +3,22 @@
 const categories = [
   {
     id: 'menu_download',
-    title: '📥 Download',
-    commands: '.mp4 .mp3 .story',
+    title: '📥 Download & Music',
+    commands: '.song .mp4 .mp3 .music .story .toaudio .tovoice',
     lines: () => [
+      '▫️ *.song* සිංදුවේ නම — MP3 / MP4 තෝරලා download කරන්න',
       '▫️ *.mp4* link — video එක (*.dl* ත් පුළුවන්)',
       '▫️ *.mp3* link — sound එක විතරක් (MP3)',
+      '▫️ *.music* සිංදුවේ නම — YouTube links හොයලා දෙනවා',
       '▫️ *.story* link — public video story එක',
       '▫️ *.story* 947XXXXXXXX — botට ලැබුණු WhatsApp status එක',
       '',
+      '*Video එකකට reply කරලා:*',
+      '▫️ *.toaudio* — MP3 කරන්න',
+      '▫️ *.tovoice* — voice note කරන්න',
+      '',
       '✅ YouTube, Facebook, TikTok, Instagram',
       '⚠️ Public videos විතරයි, විනාඩි 10 / 45MB දක්වා. ඔබට අවසර ඇති ඒවා පමණක් download කරන්න.'
-    ]
-  },
-  {
-    id: 'menu_music',
-    title: '🎵 Music & Audio',
-    commands: '.song .music .toaudio .tovoice',
-    lines: () => [
-      '▫️ *.song* සිංදුවේ නම — MP3 / MP4 තෝරලා download කරන්න',
-      '▫️ *.music* සිංදුවේ නම — YouTube links හොයලා දෙනවා',
-      '▫️ *.toaudio* — video එකකට reply කරලා MP3 කරන්න',
-      '▫️ *.tovoice* — video එකකට reply කරලා voice note කරන්න'
     ]
   },
   {
@@ -104,7 +99,7 @@ const categories = [
 ];
 
 // Rows of menus sent before the categories were reorganised can still be tapped.
-const oldIds = { menu_media: 'menu_sticker', menu_voice: 'menu_ai', menu_story: 'menu_download', menu_owner: 'menu_premium' };
+const oldIds = { menu_media: 'menu_sticker', menu_voice: 'menu_ai', menu_story: 'menu_download', menu_music: 'menu_download', menu_owner: 'menu_premium' };
 
 // A single digit picks a category only for a while after a menu was shown in that chat,
 // so that ordinary messages with numbers are left alone.

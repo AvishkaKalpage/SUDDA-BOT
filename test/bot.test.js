@@ -56,7 +56,7 @@ test('connected socket gets the menu as a list button through sendMessage', asyn
   assert.equal(sent[0].list.buttonText, 'Open menu');
   const rows = sent[0].list.sections[0].rows;
   assert.deepEqual(rows.map(row => row.id),
-    ['menu_download', 'menu_music', 'menu_sticker', 'menu_ai', 'menu_utils', 'menu_group', 'menu_auto', 'menu_premium']);
+    ['menu_download', 'menu_sticker', 'menu_ai', 'menu_utils', 'menu_group', 'menu_auto', 'menu_premium']);
   // WhatsApp's limits for list rows.
   for (const row of rows) assert.ok(row.title.length <= 24 && row.description.length <= 72, row.title);
 });
@@ -66,6 +66,8 @@ test('rows of older menus still open something', async () => {
   const sock = textSock(sent);
   await sendCategory(sock, 'old@s.whatsapp.net', 'menu_media', false);
   assert.match(sent.at(-1).text, /Sticker/);
+  await sendCategory(sock, 'old@s.whatsapp.net', 'menu_music', false);
+  assert.match(sent.at(-1).text, /\.tovoice/);
   await sendCategory(sock, 'old@s.whatsapp.net', 'menu_more', false);
   assert.match(sent.at(-1).text, /SUDDA BOT — MENU/);
 });

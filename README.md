@@ -4,7 +4,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 
 ## Features
 
-- `.menu`: a WhatsApp list menu that groups every command into eight categories (Download, Music & Audio, Sticker, AI & Voice, Tools, Group, Auto Reply, Premium & Owner), with a numbered-text fallback.
+- `.menu`: a WhatsApp list menu that groups every command into seven categories (Download & Music, Sticker, AI & Voice, Tools, Group, Auto Reply, Premium & Owner), with a numbered-text fallback.
 - Image/video sticker maker and sticker-to-PNG conversion.
 - AI chat: `.ai your question` (Google Gemini, with a short memory of the chat for follow-up questions).
 - AI images: `.imagine prompt` uses the free Pollinations service (one picture every 45 seconds, with its small logo), or OpenAI when `OPENAI_API_KEY` is set.
