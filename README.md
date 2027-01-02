@@ -4,13 +4,13 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 
 ## Features
 
-- Interactive WhatsApp list-button menus with numbered-text fallback.
+- `.menu`: a WhatsApp list menu that groups every command into eight categories (Download, Music & Audio, Sticker, AI & Voice, Tools, Group, Auto Reply, Premium & Owner), with a numbered-text fallback.
 - Image/video sticker maker and sticker-to-PNG conversion.
 - AI chat: `.ai your question` and AI image generation: `.imagine prompt`.
 - Sinhala text-to-speech: `.tts Sinhala text`.
 - Voice/audio transcription: reply to an audio message with `.transcribe`.
 - Audio tools: reply to a video with `.toaudio` (MP3) or `.tovoice` (WhatsApp voice note).
-- Public video downloader: `.dl https://...`.
+- Public video downloader: `.mp4 https://...` (`.video`, `.dl` and `.download` do the same). For YouTube it picks the sharpest picture up to 720p that keeps the file under the size limit.
 - Music search: `.music song name` returns public YouTube search links.
 - MP3 extraction: `.mp3 https://...` (only download audio you own or are authorized to use).
 - Story saver: `.story 947XXXXXXXX` saves the latest cached WhatsApp status from that contact; `.story [public story URL]` attempts to download a public video story.

@@ -31,13 +31,13 @@ async function weather(city) {
   const data = await res.json();
   const c = data.current;
   const descriptions = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Slight rain',63:'Moderate rain',65:'Heavy rain',71:'Slight snow',73:'Moderate snow',75:'Heavy snow',80:'Rain showers',81:'Moderate showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Severe thunderstorm'};
-  return '🌦️ *Weather: ' + place.name + (place.country ? ', ' + place.country : '') + '*\\n' +
-    '🌡️ Temperature: ' + c.temperature_2m + '°C\\n' +
-    '🤔 Feels like: ' + c.apparent_temperature + '°C\\n' +
-    '☁️ ' + (descriptions[c.weather_code] || 'Weather conditions') + '\\n' +
-    '💧 Humidity: ' + c.relative_humidity_2m + '%\\n' +
-    '🌧️ Precipitation: ' + c.precipitation + ' mm\\n' +
-    '💨 Wind: ' + c.wind_speed_10m + ' km/h\\n' +
+  return '🌦️ *Weather: ' + place.name + (place.country ? ', ' + place.country : '') + '*\n' +
+    '🌡️ Temperature: ' + c.temperature_2m + '°C\n' +
+    '🤔 Feels like: ' + c.apparent_temperature + '°C\n' +
+    '☁️ ' + (descriptions[c.weather_code] || 'Weather conditions') + '\n' +
+    '💧 Humidity: ' + c.relative_humidity_2m + '%\n' +
+    '🌧️ Precipitation: ' + c.precipitation + ' mm\n' +
+    '💨 Wind: ' + c.wind_speed_10m + ' km/h\n' +
     '🕒 Local time: ' + c.time;
 }
 module.exports = { calculate, makeQR, weather };

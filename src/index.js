@@ -113,8 +113,8 @@ async function startBot(){
     if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
     if(jid.endsWith('@g.us') && await handleGroupCommand(sock,msg,jid,(msg.key.participant||jid),command,args)) continue;
     if(await handleAutoCommand(sock,jid,command,args)) continue;
-    if(command===prefix+'download'||command===prefix+'dl'){
-     if(!args){await sock.sendMessage(jid,{text:'භාවිතය: '+prefix+'dl [video link]'});continue;}
+    if(['mp4','video','dl','download'].some(name=>command===prefix+name)){
+     if(!args){await sock.sendMessage(jid,{text:'භාවිතය: '+prefix+'mp4 [video link]'});continue;}
      await sock.sendMessage(jid,{text:'📥 Video එක download කරමින් ඉන්නවා...'});
      let result;
      try{
@@ -195,7 +195,7 @@ async function startBot(){
     await checkAutoReply(sock,msg,jid,input);
    }catch(err){
     console.error('Message handler error:',err);
-    const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල OPENAI_API_KEY එක add කරන්න කියන්න.':(command===prefix+'dl'||command===prefix+'download')?'⚠️ '+String(err.message||'Download failed').slice(0,220):'⚠️ '+String(err.message||'වැඩේ කරද්දී ගැටලුවක් ආවා.').slice(0,220);
+    const message=err.message?.includes('OPENAI_API_KEY')?'⚙️ AI API key එක configure කරලා නැහැ. Ownerට Railway Variables වල OPENAI_API_KEY එක add කරන්න කියන්න.':'⚠️ '+String(err.message||'වැඩේ කරද්දී ගැටලුවක් ආවා.').slice(0,220);
     await sock.sendMessage(jid,{text:message});
    }
   }

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { validateUrl } = require('../src/downloader');
-const { sendHome, handleMenuInput } = require('../src/menu');
+const { sendHome, sendCategory, handleMenuInput } = require('../src/menu');
 
 test('accepts HTTPS links from supported video platforms', () => {
   assert.equal(validateUrl('https://youtu.be/abc123'), 'https://youtu.be/abc123');
@@ -20,15 +20,32 @@ test('rejects credentials and custom ports', () => {
   assert.throws(() => validateUrl('https://youtube.com:8443/watch?v=x'), /format/);
 });
 
-test('numbered menu navigates from home into More and back home', async () => {
+const textSock = sent => ({ sendMessage: async (jid, payload) => sent.push(payload) });
+
+test('main menu lists every category and a number opens one', async () => {
   const sent = [];
-  const sock = { sendMessage: async (jid, payload) => sent.push({ jid, payload }) };
-  await sendHome(sock, 'test@s.whatsapp.net');
-  assert.match(sent[0].payload.text, /MAIN MENU/);
-  await handleMenuInput(sock, 'test@s.whatsapp.net', '4', false);
-  assert.match(sent[1].payload.text, /MORE FEATURES/);
-  await handleMenuInput(sock, 'test@s.whatsapp.net', '0', false);
-  assert.match(sent[2].payload.text, /MAIN MENU/);
+  const sock = textSock(sent);
+  const jid = 'numbers@s.whatsapp.net';
+  await sendHome(sock, jid);
+  for (const command of ['.mp4', '.mp3', '.story', '.music', '.toaudio', '.tovoice', '.sticker', '.toimg', '.ai', '.imagine',
+    '.tts', '.transcribe', '.weather', '.calc', '.qr', '.ping', '.about', '.welcome', '.antilink', '.kick', '.promote',
+    '.demote', '.setreply', '.autoreply', '.premium', '.owner']) {
+    assert.ok(sent[0].text.includes(command), command);
+  }
+  assert.equal(await handleMenuInput(sock, jid, '1', false), true);
+  assert.match(sent[1].text, /Download/);
+  assert.match(sent[1].text, /\.mp4/);
+  assert.equal(await handleMenuInput(sock, jid, '0', false), true);
+  assert.match(sent[2].text, /SUDDA BOT — MENU/);
+});
+
+test('numbers are left alone until a menu has been opened', async () => {
+  const sent = [];
+  const sock = textSock(sent);
+  assert.equal(await handleMenuInput(sock, 'quiet@s.whatsapp.net', '3', false), false);
+  await sendHome(sock, 'quiet@s.whatsapp.net');
+  assert.equal(await handleMenuInput(sock, 'quiet@s.whatsapp.net', '2024', false), false);
+  assert.equal(sent.length, 1);
 });
 
 test('connected socket gets the menu as a list button through sendMessage', async () => {
@@ -37,17 +54,30 @@ test('connected socket gets the menu as a list button through sendMessage', asyn
   await sendHome(sock, 'test@s.whatsapp.net');
   assert.equal(sent.length, 1);
   assert.equal(sent[0].list.buttonText, 'Open menu');
-  assert.deepEqual(sent[0].list.sections[0].rows.map(row => row.id),
-    ['menu_sticker', 'menu_media', 'menu_ai', 'menu_more', 'menu_extras', 'menu_account']);
+  const rows = sent[0].list.sections[0].rows;
+  assert.deepEqual(rows.map(row => row.id),
+    ['menu_download', 'menu_music', 'menu_sticker', 'menu_ai', 'menu_utils', 'menu_group', 'menu_auto', 'menu_premium']);
+  // WhatsApp's limits for list rows.
+  for (const row of rows) assert.ok(row.title.length <= 24 && row.description.length <= 72, row.title);
 });
 
-test('owner-only menu refuses non-owner', async () => {
+test('rows of older menus still open something', async () => {
   const sent = [];
-  const sock = { sendMessage: async (jid, payload) => sent.push(payload) };
-  await sendHome(sock, 'test@s.whatsapp.net');
-  await handleMenuInput(sock, 'test@s.whatsapp.net', '6', false);
-  await handleMenuInput(sock, 'test@s.whatsapp.net', '3', false);
+  const sock = textSock(sent);
+  await sendCategory(sock, 'old@s.whatsapp.net', 'menu_media', false);
+  assert.match(sent.at(-1).text, /Sticker/);
+  await sendCategory(sock, 'old@s.whatsapp.net', 'menu_more', false);
+  assert.match(sent.at(-1).text, /SUDDA BOT — MENU/);
+});
+
+test('owner commands are shown only to the owner', async () => {
+  const sent = [];
+  const sock = textSock(sent);
+  await sendCategory(sock, 'test@s.whatsapp.net', 'menu_premium', false);
+  assert.doesNotMatch(sent.at(-1).text, /premium add/);
   assert.match(sent.at(-1).text, /Ownerට පමණයි/);
+  await sendCategory(sock, 'test@s.whatsapp.net', 'menu_premium', true);
+  assert.match(sent.at(-1).text, /premium add/);
 });
 
 

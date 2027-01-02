@@ -6,6 +6,19 @@ const ytdlp = require('youtube-dl-exec');
 const ffmpegPath = require('ffmpeg-static');
 
 const MAX_BYTES = 45 * 1024 * 1024;
+// YouTube serves picture and sound separately. These choices take the sharpest H.264 picture (up
+// to 720p, which phones play without slow conversion) that keeps the video under the size limit,
+// so a longer video gets a smaller picture. The later lines are for when sizes or H.264 are missing.
+const M4A = 'ba[ext=m4a][abr<?200]';
+const YOUTUBE_VIDEO_FORMAT = [
+  `bv[vcodec^=avc1][width<=1280][height<=1280][filesize<34M]+${M4A}`,
+  `bv[vcodec^=avc1][width<=1280][height<=1280][filesize_approx<34M]+${M4A}`,
+  `bv[vcodec^=avc1][height<=480]+${M4A}`,
+  'b[height<=720]',
+  'bv[height<=480]+ba',
+  'b'
+].join('/');
+const OTHER_VIDEO_FORMAT = 'best[ext=mp4][height<=720]/best[height<=720]/best';
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'];
 const ALLOWED_HOSTS = [
   ...YOUTUBE_HOSTS,
@@ -182,21 +195,28 @@ async function downloadVideo(input) {
   try {
     const { info, options } = await lookUp(url, dir);
     if (info.duration && info.duration > 600) throw new Error('විනාඩි 10ට වැඩි videos download කරන්න බැහැ.');
-    await ytdlp(url, {
+    const choice = YOUTUBE_HOSTS.includes(new URL(url).hostname)
+      ? { format: YOUTUBE_VIDEO_FORMAT, ffmpegLocation: ffmpegPath }
+      : { format: OTHER_VIDEO_FORMAT };
+    const report = await ytdlp(url, {
       ...options,
+      ...choice,
       noWarnings: true,
       noPlaylist: true,
       noPart: true,
       maxFilesize: '45M',
-      format: 'best[ext=mp4][height<=720]/best[height<=720]/best',
       mergeOutputFormat: 'mp4',
       output,
       restrictFilenames: true,
       socketTimeout: 20
     }, { timeout: 180000, windowsHide: true });
 
-    const files = fs.readdirSync(dir).filter(name => !name.endsWith('.part') && fs.statSync(path.join(dir, name)).isFile());
-    if (!files.length) throw new Error('Video file එක ලැබුණේ නැහැ. Link එක private/unsupported වෙන්න පුළුවන්.');
+    // A "name.f137.mp4" file is a picture or sound piece that was never joined, not a video.
+    const files = fs.readdirSync(dir).filter(name => !name.endsWith('.part') && !/\.f\d+(-\w+)?\.\w+$/.test(name) && fs.statSync(path.join(dir, name)).isFile());
+    if (!files.length) {
+      if (/larger than max-filesize/.test(String(report))) throw new Error('Video එක 45MB සීමාව ඉක්මවලා.');
+      throw new Error('Video file එක ලැබුණේ නැහැ. Link එක private/unsupported වෙන්න පුළුවන්.');
+    }
     let file = path.join(dir, files[0]);
     let muted = false;
     if (!/\.(jpe?g|png|webp|gif|heic)$/i.test(file)) ({ file, muted } = await prepareVideo(url, dir, file, options));
