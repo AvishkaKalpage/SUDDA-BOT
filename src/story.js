@@ -38,7 +38,7 @@ function rememberStatuses(messages) {
 async function sendLatestStory(sock, jid, number) {
   const digits = String(number || '').replace(/\D/g, '');
   if (digits.length < 9 || digits.length > 15) {
-    await sock.sendMessage(jid, { text: 'භාවිතය: .story 947XXXXXXXX\nBotට පෙනෙන contact status එකක number එක දෙන්න.' });
+    await sock.sendMessage(jid, { text: '💡 *භාවිතය:* .story 947XXXXXXXX\nBotට පෙනෙන contact status එකක number එක දෙන්න.' });
     return true;
   }
   const matches = [...statuses.values()]

@@ -2,6 +2,7 @@
 const downloader = require('./downloader');
 const { menuShownAt } = require('./menu');
 const { prefix } = require('./config');
+const { box, clean, videoCaption } = require('./style');
 
 // How long "1" or "2" still answers an offer. The buttons themselves work any time.
 const OFFER_TIMEOUT = 10 * 60 * 1000;
@@ -11,24 +12,29 @@ const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seco
 
 async function offerSong(sock, jid, query) {
   const term = String(query || '').trim();
-  if (!term) return sock.sendMessage(jid, { text: 'භාවිතය: ' + prefix + 'song සිංදුවේ නම' });
-  if (term.length > 100) return sock.sendMessage(jid, { text: 'Song name එක අකුරු 100කට අඩුවෙන් දෙන්න.' });
-  await sock.sendMessage(jid, { text: '🔎 සිංදුව හොයමින් ඉන්නවා...' });
+  if (!term) return sock.sendMessage(jid, { text: '💡 *භාවිතය:* ' + prefix + 'song සිංදුවේ නම' });
+  if (term.length > 100) return sock.sendMessage(jid, { text: '⚠️ Song name එක අකුරු 100කට අඩුවෙන් දෙන්න.' });
+  await sock.sendMessage(jid, { text: '🔎 සිංදුව හොයනවා... 🎶' });
   const song = await downloader.findSong(term);
-  if (!song) return sock.sendMessage(jid, { text: '🎵 විනාඩි 10ට අඩු සිංදුවක් හොයාගන්න බැරි වුණා. වෙන නමකින් try කරන්න.' });
+  if (!song) return sock.sendMessage(jid, { text: '😕 විනාඩි 10ට අඩු සිංදුවක් හොයාගන්න බැරි වුණා. වෙන නමකින් try කරන්න.' });
 
   offers.set(jid, { id: song.id, at: Date.now() });
   const channel = song.channel || song.uploader;
-  const body = '🎵 *' + String(song.title || 'Song').slice(0, 150) + '*\n' +
-    (channel ? '👤 ' + channel + '\n' : '') +
-    '⏱️ ' + clock(song.duration) + '\n\n' +
-    'MP3 (sound) හෝ MP4 (video) තෝරන්න 👇\n(1 = MP3, 2 = MP4 කියලා reply කරන්නත් පුළුවන්)';
+  const body = [
+    box('🎵', 'Song'),
+    '🎶 *' + clean(song.title || 'Song') + '*',
+    ...(channel ? ['👤 ' + clean(channel, 60)] : []),
+    '⏱️ ' + clock(song.duration),
+    '',
+    '👇 MP3 (sound) හෝ MP4 (video) තෝරන්න',
+    '_1 = MP3, 2 = MP4 කියලා reply කරන්නත් පුළුවන්_'
+  ].join('\n');
   if (sock.user?.id) {
     try {
       return await sock.sendMessage(jid, {
         replyButtons: {
           body,
-          footer: 'SUDDA BOT',
+          footer: '⚡ SUDDA BOT',
           buttons: [{ id: 'song:mp3:' + song.id, text: '🎵 MP3' }, { id: 'song:mp4:' + song.id, text: '🎬 MP4' }]
         }
       });
@@ -51,7 +57,7 @@ function songChoice(jid, input) {
 
 async function sendSong(sock, jid, { format, id }) {
   const url = 'https://www.youtube.com/watch?v=' + id;
-  await sock.sendMessage(jid, { text: format === 'mp3' ? '🎵 MP3 එක download කරමින් ඉන්නවා...' : '📥 Video එක download කරමින් ඉන්නවා...' });
+  await sock.sendMessage(jid, { text: (format === 'mp3' ? '🎵 MP3 එක' : '📥 Video එක') + ' download වෙනවා... ⏳\nපොඩ්ඩක් ඉන්න 😊' });
   let result;
   try {
     if (format === 'mp3') {
@@ -60,11 +66,7 @@ async function sendSong(sock, jid, { format, id }) {
       await sock.sendMessage(jid, { audio: { url: result.file }, mimetype: 'audio/mpeg', fileName });
     } else {
       result = await downloader.downloadVideo(url);
-      await sock.sendMessage(jid, {
-        video: { url: result.file },
-        mimetype: 'video/mp4',
-        caption: '🎬 ' + result.title + '\nDownloaded by SUDDA BOT' + (result.muted ? '\n🔇 මේකේ sound එකක් හොයාගන්න බැරි වුණා.' : '')
-      });
+      await sock.sendMessage(jid, { video: { url: result.file }, mimetype: 'video/mp4', caption: videoCaption(result) });
     }
   } finally {
     if (result) downloader.cleanupDownload(result.dir);

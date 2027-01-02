@@ -4,6 +4,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const ytdlp = require('youtube-dl-exec');
 const ffmpegPath = require('ffmpeg-static');
+const { fancy } = require('./style');
 
 const MAX_BYTES = 45 * 1024 * 1024;
 // YouTube serves picture and sound separately. These choices take the sharpest H.264 picture (up
@@ -271,7 +272,7 @@ async function downloadAudio(input) {
 
 async function searchMusic(query) {
   const term = String(query || '').trim();
-  if (!term) return 'භාවිතය: .music [song / artist name]';
+  if (!term) return '💡 *භාවිතය:* .music [song / artist name]';
   if (term.length > 100) return 'Song name එක අකුරු 100කට අඩුවෙන් දෙන්න.';
   const result = await ytdlp('ytsearch5:' + term, {
     dumpSingleJson: true,
@@ -281,7 +282,7 @@ async function searchMusic(query) {
   }, { timeout: 60000, windowsHide: true });
   const entries = (result.entries || []).slice(0, 5);
   if (!entries.length) return '🎵 ඒ නමට music results හමු වුණේ නැහැ.';
-  return '🎵 *MUSIC SEARCH*\n' + entries.map((item, index) => {
+  return '🎵 ' + fancy('Music Search') + '\n\n' + entries.map((item, index) => {
     const id = item.id || '';
     const url = item.url?.startsWith('http') ? item.url : 'https://www.youtube.com/watch?v=' + id;
     return (index + 1) + '. ' + String(item.title || 'Untitled').slice(0, 100) + '\n' + url;

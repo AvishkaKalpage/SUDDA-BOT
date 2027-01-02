@@ -76,7 +76,7 @@ async function geminiSpeech(text) {
 }
 
 async function tts(text) {
-  if (!text?.trim()) throw new Error('භාවිතය: .tts ඔබට ඇසීමට අවශ්‍ය වාක්‍යය');
+  if (!text?.trim()) throw new Error('*භාවිතය:* .tts ඔබට ඇසීමට අවශ්‍ය වාක්‍යය');
   if (text.length > 1200) throw new Error('TTS සඳහා අකුරු 1200කට අඩු text එකක් දෙන්න.');
   if (geminiKey()) return geminiSpeech(text);
   const response = await client().audio.speech.create({

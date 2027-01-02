@@ -58,7 +58,7 @@ async function askAI(prompt, chatId) {
   const client = gemini ? null : getClient();
   if (!gemini && !client) return '⚙️ AI chat එකට Railway Variables වල GEMINI_API_KEY එක (free) add කරන්න ඕන.';
   const question = prompt.trim().slice(0, 6000);
-  if (!question) return 'භාවිතය: .ai ඔයාගේ ප්‍රශ්නය';
+  if (!question) return '💡 *භාවිතය:* .ai ඔයාගේ ප්‍රශ්නය';
   const turns = recall(chatId);
   const answer = gemini ? await askGemini(turns, question) : await askOpenAI(client, turns, question);
   if (!answer) return '⚠️ ඒකට answer එකක් දෙන්න බැරි වුණා. වෙන විදියකට අහලා බලන්න.';
@@ -105,7 +105,7 @@ async function drawFree(prompt) {
 
 // Draws with OpenAI when the owner has added a key for it, and for free otherwise.
 async function imagine(prompt) {
-  if (!prompt.trim()) throw new Error('භාවිතය: .imagine image description');
+  if (!prompt.trim()) throw new Error('*භාවිතය:* .imagine image description');
   const client = getClient();
   if (!client) return drawFree(await englishPrompt(prompt.trim().slice(0, 500)));
   const response = await client.images.generate({

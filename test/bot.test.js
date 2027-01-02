@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { validateUrl } = require('../src/downloader');
 const { sendHome, sendCategory, handleMenuInput } = require('../src/menu');
+const { fancy, clean, greeting } = require('../src/style');
 
 test('accepts HTTPS links from supported video platforms', () => {
   assert.equal(validateUrl('https://youtu.be/abc123'), 'https://youtu.be/abc123');
@@ -33,10 +34,10 @@ test('main menu lists every category and a number opens one', async () => {
     assert.ok(sent[0].text.includes(command), command);
   }
   assert.equal(await handleMenuInput(sock, jid, '1', false), true);
-  assert.match(sent[1].text, /Download/);
+  assert.ok(sent[1].text.includes(fancy('Download')));
   assert.match(sent[1].text, /\.mp4/);
   assert.equal(await handleMenuInput(sock, jid, '0', false), true);
-  assert.match(sent[2].text, /SUDDA BOT — MENU/);
+  assert.ok(sent[2].text.includes(fancy('SUDDA BOT')));
 });
 
 test('numbers are left alone until a menu has been opened', async () => {
@@ -53,7 +54,7 @@ test('connected socket gets the menu as a list button through sendMessage', asyn
   const sock = { user: { id: '94700000000@s.whatsapp.net' }, sendMessage: async (jid, payload) => sent.push(payload) };
   await sendHome(sock, 'test@s.whatsapp.net');
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].list.buttonText, 'Open menu');
+  assert.equal(sent[0].list.buttonText, '📋 Open menu');
   const rows = sent[0].list.sections[0].rows;
   assert.deepEqual(rows.map(row => row.id),
     ['menu_download', 'menu_sticker', 'menu_ai', 'menu_utils', 'menu_group', 'menu_auto', 'menu_premium']);
@@ -65,11 +66,11 @@ test('rows of older menus still open something', async () => {
   const sent = [];
   const sock = textSock(sent);
   await sendCategory(sock, 'old@s.whatsapp.net', 'menu_media', false);
-  assert.match(sent.at(-1).text, /Sticker/);
+  assert.ok(sent.at(-1).text.includes(fancy('Sticker')));
   await sendCategory(sock, 'old@s.whatsapp.net', 'menu_music', false);
   assert.match(sent.at(-1).text, /\.tovoice/);
   await sendCategory(sock, 'old@s.whatsapp.net', 'menu_more', false);
-  assert.match(sent.at(-1).text, /SUDDA BOT — MENU/);
+  assert.ok(sent.at(-1).text.includes(fancy('SUDDA BOT')));
 });
 
 test('owner commands are shown only to the owner', async () => {
@@ -310,4 +311,33 @@ test('.song says how to use it when no name is given', async () => {
   const sent = [];
   await offerSong({ sendMessage: async (jid, payload) => sent.push(payload) }, 'x@s.whatsapp.net', ' ');
   assert.match(sent[0].text, /\.song/);
+});
+
+test('headings use bold letters and the greeting follows Sri Lankan time', async () => {
+  assert.equal(fancy('AI & Tools 24'), '𝗔𝗜 & 𝗧𝗼𝗼𝗹𝘀 𝟮𝟰');
+  assert.equal(clean(' *_Nim_*\n~al~ '), 'Nim al');
+  // 03:00 UTC is 08:30 in Colombo, 15:00 UTC is 20:30.
+  assert.deepEqual(greeting('Nimal', new Date('2027-01-02T03:00:00Z')), ['👋 හායි *Nimal*!', '🌅 සුබ උදෑසනක්']);
+  assert.deepEqual(greeting('', new Date('2027-01-02T15:00:00Z')), ['👋 හායි!', '🌙 සුබ රාත්‍රියක්']);
+  const sent = [];
+  await handleMenuInput(textSock(sent), 'hello@s.whatsapp.net', '.menu', false, 'Kasun');
+  assert.match(sent[0].text, /හායි \*Kasun\*!/);
+});
+
+test('new members are welcomed only after .welcome on', async () => {
+  const { handleGroupCommand, handleWelcome } = require('../src/group');
+  const sent = [];
+  const admin = '94700000009@s.whatsapp.net';
+  const sock = {
+    sendMessage: async (jid, payload) => sent.push(payload),
+    groupMetadata: async () => ({ participants: [{ id: admin, admin: 'admin' }] })
+  };
+  const jid = 'welcome-' + Date.now() + '@g.us';
+  const joined = { id: jid, action: 'add', participants: [{ id: '123456789@lid' }] };
+  await handleWelcome(sock, joined);
+  assert.equal(sent.length, 0);
+  await handleGroupCommand(sock, { message: {} }, jid, admin, '.welcome', 'on');
+  await handleWelcome(sock, joined);
+  assert.match(sent.at(-1).text, /@123456789!/);
+  assert.deepEqual(sent.at(-1).mentions, ['123456789@lid']);
 });

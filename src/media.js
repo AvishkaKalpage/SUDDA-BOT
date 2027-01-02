@@ -73,6 +73,6 @@ async function stickerToImage(sock, msg, jid) {
   const { downloadMediaMessage } = await import('@whiskeysockets/baileys');
   const buffer = await downloadMediaMessage(source, 'buffer', {}, { logger: console, reuploadRequest: sock.updateMediaMessage });
   const png = await sharp(buffer, { animated: false }).png().toBuffer();
-  await sock.sendMessage(jid, { image: png, caption: 'Converted by SUDDA BOT' });
+  await sock.sendMessage(jid, { image: png, caption: '🖼️ _Converted by SUDDA BOT_' });
 }
 module.exports = { makeSticker, stickerToImage };

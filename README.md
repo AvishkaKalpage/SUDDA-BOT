@@ -17,7 +17,7 @@ A multi-purpose WhatsApp bot built with Node.js and Baileys.
 - MP3 extraction: `.mp3 https://...` (only download audio you own or are authorized to use).
 - Story saver: `.story 947XXXXXXXX` saves the latest cached WhatsApp status from that contact; `.story [public story URL]` attempts to download a public video story.
 - Calculator, QR generator and weather lookup.
-- Group anti-link, welcome, kick, promote and demote commands.
+- Group anti-link, welcome (off until `.welcome on`), kick, promote and demote commands.
 - Per-chat auto-reply rules.
 - Owner panel: `.owner`.
 - Premium requests: `.premium request`; users can check `.premium status`.

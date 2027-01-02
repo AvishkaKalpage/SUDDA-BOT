@@ -13,6 +13,7 @@ const {handleAdminCommand}=require('./admin');
 const {tts,transcribe,toAudio,asVoiceNote}=require('./audio');
 const {offerSong,songChoice,sendSong}=require('./song');
 const {rememberStatuses,sendLatestStory}=require('./story');
+const {box,clean,fancy,videoCaption}=require('./style');
 
 let reconnectTimer = null;
 let starting = false;
@@ -111,18 +112,18 @@ async function startBot(){
    try{
     const song=songChoice(jid,input);
     if(song){console.log('🧾 Command: song',song.format);await sendSong(sock,jid,song);continue;}
-    if(await handleMenuInput(sock,jid,input,isOwner)) continue;
+    if(await handleMenuInput(sock,jid,input,isOwner,msg.pushName)) continue;
     if(await handleAdminCommand(sock,msg,jid,command,args,isOwner)) continue;
-    if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner);continue;}
+    if(input.startsWith('menu_')){await sendCategory(sock,jid,input,isOwner,msg.pushName);continue;}
     if(jid.endsWith('@g.us') && await handleGroupCommand(sock,msg,jid,(msg.key.participant||jid),command,args)) continue;
     if(await handleAutoCommand(sock,jid,command,args)) continue;
     if(['mp4','video','dl','download'].some(name=>command===prefix+name)){
-     if(!args){await sock.sendMessage(jid,{text:'භාවිතය: '+prefix+'mp4 [video link]'});continue;}
-     await sock.sendMessage(jid,{text:'📥 Video එක download කරමින් ඉන්නවා...'});
+     if(!args){await sock.sendMessage(jid,{text:'💡 *භාවිතය:* '+prefix+'mp4 [video link]'});continue;}
+     await sock.sendMessage(jid,{text:'📥 Video එක download වෙනවා... ⏳\nපොඩ්ඩක් ඉන්න 😊'});
      let result;
      try{
       result=await downloadVideo(args);
-      await sock.sendMessage(jid,{video:{url:result.file},caption:'🎬 '+result.title+'\nDownloaded by SUDDA BOT'+(result.muted?'\n🔇 මේ link එකෙන් sound එකක් හොයාගන්න බැරි වුණා.':''),mimetype:'video/mp4'});
+      await sock.sendMessage(jid,{video:{url:result.file},caption:videoCaption(result),mimetype:'video/mp4'});
      }finally{if(result) cleanupDownload(result.dir);}
      continue;
     }
@@ -132,8 +133,8 @@ async function startBot(){
      continue;
     }
     if(command===prefix+'mp3'){
-     if(!args){await sock.sendMessage(jid,{text:'භාවිතය: '+prefix+'mp3 [public video link]'});continue;}
-     await sock.sendMessage(jid,{text:'🎵 MP3 එක සකස් කරමින් ඉන්නවා...'});
+     if(!args){await sock.sendMessage(jid,{text:'💡 *භාවිතය:* '+prefix+'mp3 [public video link]'});continue;}
+     await sock.sendMessage(jid,{text:'🎵 MP3 එක හදනවා... ⏳\nපොඩ්ඩක් ඉන්න 😊'});
      let result;
      try{
       result=await downloadAudio(args);
@@ -144,22 +145,22 @@ async function startBot(){
     if(command===prefix+'sticker'){await makeSticker(sock,msg,jid);continue;}
     if(command===prefix+'toimg'){await stickerToImage(sock,msg,jid);continue;}
     if(command===prefix+'ai'){
-     await sock.sendMessage(jid,{text:'🤖 SUDDA AI හිතමින් ඉන්නවා...'});
+     await sock.sendMessage(jid,{text:'🤖 '+fancy('SUDDA AI')+' හිතනවා... 💭'});
      await sock.sendMessage(jid,{text:await askAI(args,jid)}); continue;
     }
     if(command===prefix+'imagine'){
-     await sock.sendMessage(jid,{text:'🎨 Image එක හදමින් ඉන්නවා...'});
-     await sock.sendMessage(jid,{image:await imagine(args),caption:'✨ Created by SUDDA BOT'}); continue;
+     await sock.sendMessage(jid,{text:'🎨 ඔයාගේ image එක අඳිනවා... ✨'});
+     await sock.sendMessage(jid,{image:await imagine(args),caption:'🎨 '+fancy('SUDDA AI Art')+'\n✨ _Created by SUDDA BOT_'}); continue;
     }
     if(command===prefix+'tts'){
-     await sock.sendMessage(jid,{text:'🎙️ Voice එක හදමින් ඉන්නවා...'});
+     await sock.sendMessage(jid,{text:'🎙️ Voice එක හදනවා... ⏳'});
      const speech=await tts(args);
      await sock.sendMessage(jid,{audio:speech,mimetype:'audio/mpeg',fileName:'sudda-voice.mp3'});
      continue;
     }
     if(command===prefix+'transcribe'){
      const transcript=await transcribe(sock,msg);
-     await sock.sendMessage(jid,{text:'📝 *Transcription*\n'+transcript});
+     await sock.sendMessage(jid,{text:'📝 '+fancy('Transcription')+'\n\n'+transcript});
      continue;
     }
     if(command===prefix+'toaudio'){
@@ -179,8 +180,9 @@ async function startBot(){
       try{
        result=await downloadVideo(args);
        const ext=result.file.split('.').pop().toLowerCase();
-       if(['jpg','jpeg','png','webp'].includes(ext)) await sock.sendMessage(jid,{image:{url:result.file},caption:'📱 Public story • '+result.title});
-       else await sock.sendMessage(jid,{video:{url:result.file},caption:'📱 Public story • '+result.title,mimetype:'video/mp4'});
+       const caption='📲 '+fancy('Public Story')+'\n'+clean(result.title);
+       if(['jpg','jpeg','png','webp'].includes(ext)) await sock.sendMessage(jid,{image:{url:result.file},caption});
+       else await sock.sendMessage(jid,{video:{url:result.file},caption,mimetype:'video/mp4'});
       }finally{if(result) cleanupDownload(result.dir);}
      }else{
       await sendLatestStory(sock,jid,args);
@@ -190,12 +192,15 @@ async function startBot(){
     if(command===prefix+'calc'){await sock.sendMessage(jid,{text:await calculate(args)});continue;}
     if(command===prefix+'qr'){
      const image=await makeQR(args);
-     await sock.sendMessage(jid,{image,caption:'📱 QR created by SUDDA BOT'}); continue;
+     await sock.sendMessage(jid,{image,caption:'🔳 '+fancy('QR Code')+'\n✨ _Created by SUDDA BOT_'}); continue;
     }
     if(command===prefix+'weather'){await sock.sendMessage(jid,{text:await weather(args)});continue;}
-    if(command===prefix+'ping'){await sock.sendMessage(jid,{text:'🏓 Pong! SUDDA BOT is online.'});continue;}
-    if(command===prefix+'about'){await sock.sendMessage(jid,{text:'*'+botName+'*\nWhatsApp multi-purpose bot.\nOwner: '+(ownerNumber||'Not configured')});continue;}
-    if(command===prefix+'help') { await sendHome(sock,jid); continue; }
+    if(command===prefix+'ping'){await sock.sendMessage(jid,{text:'🏓 *Pong!*\n🟢 SUDDA BOT online ⚡'});continue;}
+    if(command===prefix+'about'){
+     const lines=['💬 WhatsApp multi-purpose bot',...(ownerNumber?['👑 Owner: '+ownerNumber]:[]),'📋 Commands බලන්න: *.menu*'];
+     await sock.sendMessage(jid,{text:box('🤖',botName,lines)});continue;
+    }
+    if(command===prefix+'help') { await sendHome(sock,jid,msg.pushName); continue; }
     await checkAutoReply(sock,msg,jid,input);
    }catch(err){
     console.error('Message handler error:',err);
